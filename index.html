@@ -1,463 +1,375 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Retro Bull — Carta Digital | Smash en Bello</title>
-<meta name="description" content="La smash más rápida de Bello. Arma tu pedido, elige mesa, llevar o domicilio y paga.">
-<style>
-/* Fuentes de la carta (Bebas Neue, Anton, Rubik) */
-@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('assets/anton-400-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'Anton';font-style:normal;font-weight:400;font-display:swap;src:url('assets/anton-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
-@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url('assets/bebas-neue-400-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url('assets/bebas-neue-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
-@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url('assets/rubik-variable-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
-@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url('assets/rubik-variable-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro Bull — Smash Burger en Bello | La smash más rápida de Bello</title>
+<meta name="description" content="Retro Bull, Burger & Grill. La smash más rápida de Bello. Smash Clásica, Super Smash, Oklahoma, rellenas, Papas Retro, Chuzo Retro y bebidas. Pide por WhatsApp.">
+<meta name="theme-color" content="#0d0b0a">
+<link rel="icon" href="assets/logo.png">
+<link rel="preload" href="assets/fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
 
-:root{--gold:#f2b544;--cream:#fff4dc;--ink:#0d0b0a;--muted:#b9ad9c;--f-display:'Anton','Bebas Neue',Impact,sans-serif;--f-head:'Bebas Neue','Anton',Impact,sans-serif;--f-body:'Rubik',Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--ink);color:var(--cream);font-family:var(--f-body);line-height:1.55}
-a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
-.wrap{max-width:1100px;margin:auto;padding:0 18px}
-header{position:relative;overflow:hidden;background:var(--ink);min-height:500px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:46px 18px 90px;border-bottom:3px solid var(--gold)}
-#headerVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.header-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(10,8,6,.94))}
-header>*:not(video):not(.header-shade){position:relative;z-index:2}
-.logo{width:min(400px,85vw);filter:drop-shadow(0 4px 16px #000)}
-.kicker{margin-top:16px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-size:12px}
-h1{font-size:clamp(32px,7vw,62px);line-height:1.02;text-transform:uppercase;margin:12px 0}
-h1 em{font-style:normal;color:var(--gold)}
-.sub{color:var(--muted);font-size:16px;max-width:600px;margin:10px auto 20px}
-.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
-.badge{border:1px solid rgba(242,181,68,.45);border-radius:999px;padding:7px 13px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-family:var(--f-body)}
-.howto{margin-top:18px;background:rgba(13,11,10,.72);border:1px solid rgba(242,181,68,.45);border-radius:12px;padding:14px 20px;max-width:580px;animation:howtoGlow 2.6s ease-in-out infinite}
-@keyframes howtoGlow{0%,100%{border-color:rgba(242,181,68,.4);box-shadow:0 0 0 0 rgba(242,181,68,0)}50%{border-color:rgba(242,181,68,1);box-shadow:0 0 20px 2px rgba(242,181,68,.32),inset 0 0 14px rgba(242,181,68,.07)}}
-@media(prefers-reduced-motion:reduce){.howto,.card.hot{animation:none}}
-.card.hot{position:relative;border-color:rgba(242,181,68,.7);animation:hotGlow 2.6s ease-in-out infinite}
-@keyframes hotGlow{0%,100%{border-color:rgba(242,181,68,.45);box-shadow:0 0 0 0 rgba(242,181,68,0)}50%{border-color:rgba(242,181,68,1);box-shadow:0 0 20px 2px rgba(242,181,68,.28),inset 0 0 14px rgba(242,181,68,.06)}}
-.hotbadge{position:absolute;top:10px;left:10px;z-index:2;background:var(--gold);color:#111;font-family:var(--f-body);font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
-.timebadge{display:inline-block;align-self:flex-start;font-family:var(--f-body);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(242,181,68,.4);border-radius:999px;padding:4px 9px}
-#carta .video-card{grid-column:1/-1;justify-self:center;width:min(100%,400px)}
-#carta .video-card video{height:auto;min-height:0;aspect-ratio:9/16;object-fit:cover}
-.upsell{margin-top:10px;border:1px solid rgba(242,181,68,.6);background:rgba(242,181,68,.08);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--f-body);font-size:13px;color:var(--cream)}
-.upsell b{color:var(--gold)}
-.upsell button{margin-left:auto;background:var(--gold);color:#111;border:0;border-radius:999px;padding:7px 12px;font-weight:700;font-size:11px;cursor:pointer}
-.howto strong{display:block;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-family:var(--f-body);font-size:12px;margin-bottom:6px}
-.howto p{color:#ded2c0;font-family:var(--f-body);font-size:14px;margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:#111;border:0;padding:13px 22px;border-radius:999px;font-family:var(--f-body);font-weight:bold;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
-section{padding:60px 0 30px}
-.sec-head{text-align:center;margin-bottom:32px}
-.sec-head span{color:var(--gold);letter-spacing:.3em;font-size:11px;text-transform:uppercase;font-family:var(--f-body)}
-.sec-head h2{font-size:clamp(28px,5vw,44px);text-transform:uppercase;margin-top:8px}
-/* Encabezados estilo Goiko: letras gigantes que pasan */
-.mega-head{position:relative;text-align:center;margin-bottom:34px;padding:6px 0 2px}
-.mega-kicker{display:block;color:var(--gold);letter-spacing:.34em;font-size:11px;text-transform:uppercase;font-family:var(--f-body);margin-bottom:2px}
-.mega-marquee{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.mega-track{display:flex;width:max-content;animation:megaScroll 16s linear infinite;will-change:transform}
-.mega-group{font-family:var(--f-display);font-size:clamp(52px,11vw,118px);line-height:.92;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap;padding-right:.32em;color:rgba(242,181,68,.08);-webkit-text-stroke:2.5px rgba(242,181,68,.62);text-shadow:0 0 30px rgba(242,181,68,.12)}
-@keyframes megaScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.mega-sub{color:var(--muted);font-family:var(--f-body);font-size:14px;margin-top:6px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.card{background:#16120f;border:1px solid #2a211a;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.video-card video{width:100%;height:100%;min-height:460px;object-fit:cover;display:block;background:#000}
-.card-img{height:260px;overflow:hidden;background:#0a0807;display:flex;align-items:center;justify-content:center;padding:8px}
-.card-img img{width:100%;height:100%;object-fit:contain}
-.card-body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
-.card-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.card h3{font-size:20px;text-transform:uppercase}
-.price{color:var(--gold);font-family:var(--f-body);font-weight:bold;font-size:18px;white-space:nowrap}
-.macros{display:flex;gap:7px;flex-wrap:wrap}
-.macros span{font-family:var(--f-body);font-size:11px;background:#241c15;border:1px solid #3a2c1c;color:var(--gold);padding:5px 8px;border-radius:6px}
-.ings{list-style:none;font-family:var(--f-body);font-size:13px;color:#ded2c0}
-.ings li{padding-left:13px;position:relative;margin:3px 0}
-.ings li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;background:var(--gold);border-radius:50%}
-.add{margin-top:auto;background:var(--gold);color:#111;border:0;border-radius:8px;padding:12px;font-family:var(--f-body);font-weight:bold;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
-.add-mini{background:var(--gold);color:#111;border:0;border-radius:6px;padding:6px 9px;font-family:var(--f-body);font-size:11px;font-weight:bold;margin-left:6px}
-.papas{background:#120e0b;border-top:1px solid #3a2c1c;border-bottom:1px solid #3a2c1c}
-.papas-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
-.papas-grid img{width:100%;max-height:480px;object-fit:cover;border-radius:16px;border:1px solid #3a2c1c}
-.papas-box{text-align:left}
-.papas-box .price{font-size:26px;display:block;margin:12px 0}
-.papas-box p{color:#ded2c0;font-family:var(--f-body);margin-bottom:16px}
-.rellenas{background:#110d0a;border-top:1px solid #3a2c1c}
-.gas-img{display:block;width:100%;max-width:560px;margin:0 auto 18px;border-radius:12px;border:1px solid #3a2c1c}
-.two-btns{display:flex;gap:8px;margin-top:auto}
-.two-btns .add{flex:1;font-size:11px;padding:10px 6px}
-.michelada{background:linear-gradient(160deg,#1a0f0c,#0d0b0a);border-top:1px solid #3a2018;border-bottom:1px solid #3a2018}
-.mich-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:center}
-.mich-grid>img{width:100%;max-height:520px;object-fit:cover;border-radius:16px;border:1px solid #3a2018}
-.mich-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #3a2018;background:#1c110d;padding:14px;border-radius:10px;margin-bottom:10px}
-.mich-item strong{text-transform:uppercase;letter-spacing:.04em;font-size:15px}
-.mich-item b{color:var(--gold);font-family:var(--f-body)}
-.gas-grid{columns:2;column-gap:26px;list-style:none;font-family:var(--f-body)}
-.gas-grid li{break-inside:avoid;display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px dashed #3a2c1c;font-size:13px;color:#ded2c0}
-.gas-grid b{color:var(--gold)}
-footer{text-align:center;padding:50px 18px 110px;background:#090807;border-top:3px solid var(--gold)}
-footer p{color:var(--muted);font-family:var(--f-body);font-size:14px;max-width:520px;margin:6px auto}
-footer .btn{margin-top:18px}
-/* carrito */
-#cartbar{position:fixed;left:0;right:0;bottom:0;background:var(--gold);color:#111;display:none;align-items:center;justify-content:space-between;padding:12px 18px;z-index:40;font-family:var(--f-body);font-weight:bold;box-shadow:0 -6px 24px rgba(0,0,0,.5)}
-#cartbar.show{display:flex}
-#cartbar button{background:#111;color:var(--gold);border:0;border-radius:999px;padding:10px 18px;font-weight:bold;text-transform:uppercase;font-size:12px}
-#toTop{position:fixed;right:16px;bottom:80px;z-index:41;width:52px;height:52px;border-radius:50%;background:var(--gold);color:#111;border:2px solid var(--cream);font-size:24px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.55);font-family:var(--f-body)}
-#toTop.show{display:flex;animation:topPulse 2s ease-in-out infinite}
-@keyframes topPulse{0%,100%{box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 0 rgba(242,181,68,.4)}50%{box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 0 8px rgba(242,181,68,0)}}
-#videoOverlay{position:fixed;inset:0;background:#000;display:none;z-index:60;align-items:center;justify-content:center;flex-direction:column}
-#videoOverlay.show{display:flex}
-#videoOverlay video{width:min(100%,720px);max-height:86vh;border-radius:12px}
-#skipVideo{margin-top:12px;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:8px 18px;font-family:var(--f-body);font-size:12px;text-transform:uppercase}
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;z-index:50;align-items:flex-end;justify-content:center}
-#overlay.show{display:flex}
-#panel{background:#15110e;width:min(560px,100%);max-height:92vh;overflow:auto;border-top:3px solid var(--gold);border-radius:18px 18px 0 0;padding:20px;font-family:var(--f-body)}
-#panel h2{font-family:var(--f-head);text-transform:uppercase;margin-bottom:12px}
-.line{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #33271d;padding:10px 0}
-.line .name{flex:1;font-size:14px}
-.qty{display:flex;align-items:center;gap:8px}
-.qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:bold}
-.qty span{min-width:18px;text-align:center}
-.obs{width:100%;background:#0d0b0a;border:1px solid #3a2c1c;border-radius:6px;color:var(--cream);padding:7px 10px;font-size:12px;margin:2px 0 8px}
-.total{display:flex;justify-content:space-between;font-size:19px;font-weight:bold;padding:14px 0;color:var(--gold)}
-#checkout h3{margin:16px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
-.modes{display:flex;gap:8px;flex-wrap:wrap}
-.modes label{border:1px solid #4a3826;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer}
-.modes input{margin-right:6px}
-.field{display:none;margin-top:8px}
-.field input,.field select{width:100%;background:#0d0b0a;border:1px solid #4a3826;color:var(--cream);border-radius:8px;padding:11px;font-size:14px}
-.field.show{display:block}
-#pay{width:100%;background:var(--gold);color:#111;border:0;border-radius:10px;padding:14px;font-weight:bold;text-transform:uppercase;margin-top:16px}
-#close{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:50%;width:32px;height:32px;float:right}
-.note{font-size:12px;color:var(--muted);margin-top:8px}
-.rate-box{margin-top:22px;border:1px solid #3a2c1c;background:#15110e;border-radius:12px;padding:18px;max-width:560px;margin-left:auto;margin-right:auto;text-align:center}
-.rate-box h3{font-family:var(--f-head);text-transform:uppercase;margin-bottom:8px}
-.stars{display:flex;gap:6px;justify-content:center;margin:10px 0}
-.stars button{background:transparent;border:0;color:#6b5a45;font-size:30px;line-height:1;cursor:pointer}
-.stars button.on{color:var(--gold)}
-.rate-box textarea{width:100%;background:#0d0b0a;border:1px solid #3a2c1c;color:var(--cream);border-radius:8px;padding:10px;font-size:14px;min-height:70px}
-.rate-box .btn{margin-top:10px}
-
-.bankbox{margin-top:14px;border:2px solid var(--gold);border-radius:12px;background:rgba(242,181,68,.09);padding:16px 14px;text-align:center}
-.bank-title{font-family:var(--f-body);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
-.bank-name{font-family:var(--f-body);font-size:19px;font-weight:700;color:var(--cream)}
-.bank-key{font-family:var(--f-body);font-size:32px;font-weight:800;color:var(--gold);letter-spacing:.03em;line-height:1.2;margin:6px 0 12px;word-break:break-word}
-.bank-copy{background:var(--gold);color:#111;border:0;border-radius:999px;padding:9px 18px;font-family:var(--f-body);font-weight:700;font-size:12px;cursor:pointer}
-@media(max-width:760px){.mich-grid,.papas-grid{grid-template-columns:1fr}.gas-grid{columns:1}} 
-/* Tipografía de la carta: Anton + Bebas Neue + Rubik */
-h1{font-family:var(--f-head);font-weight:400;font-size:clamp(38px,7.5vw,74px);letter-spacing:.02em;line-height:.98}
-.kicker{font-family:var(--f-body);font-weight:600}
-.sec-head h2{font-family:var(--f-head);font-weight:400;font-size:clamp(34px,5.5vw,56px);letter-spacing:.03em;line-height:1}
-.card h3{font-family:var(--f-head);font-weight:400;font-size:23px;letter-spacing:.04em;line-height:1.05}
-.price{font-family:var(--f-head);font-weight:400;font-size:22px;letter-spacing:.05em}
-.papas-box .price{font-size:30px}
-.btn{font-family:var(--f-head);font-weight:400;font-size:17px;letter-spacing:.07em;padding:10px 22px}
-.add{font-family:var(--f-head);font-weight:400;font-size:16px;letter-spacing:.07em;padding:9px}
-.add-mini{font-family:var(--f-head);font-weight:400;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
-.badge,.hotbadge,.timebadge{font-family:var(--f-head);font-weight:400;letter-spacing:.06em}
-.badge{font-size:14px}.hotbadge{font-size:13px}.timebadge{font-size:12px}
-.howto strong{font-family:var(--f-head);font-weight:400;font-size:16px;letter-spacing:.09em}
-.mich-item strong{font-family:var(--f-head);font-weight:400;font-size:19px;letter-spacing:.03em}
-#panel h2,.rate-box h3{font-weight:400;font-size:28px;letter-spacing:.03em}
-.mega-kicker,.sec-head span{font-family:var(--f-body);font-weight:600}
-
-/* ===== PROMO DEL DÍA ===== */
-.promo-strip{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;padding:9px 10px 9px 16px;background:linear-gradient(100deg,rgba(242,181,68,.2),rgba(242,181,68,.04));border:1.5px solid var(--gold);border-radius:999px;font-family:var(--f-body);font-size:13px;color:var(--cream);transition:transform .2s,box-shadow .2s}
-.promo-strip:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(242,181,68,.22)}
-.ps-tag{color:var(--gold);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
-.ps-items{color:var(--cream)}
-.ps-old{color:#9c8f7e;text-decoration:line-through;font-size:12px}
-.ps-price{font-family:var(--f-head);font-weight:400;font-size:22px;letter-spacing:.04em;color:var(--gold);line-height:1}
-.ps-save{background:var(--gold);color:#111;font-weight:700;font-size:10px;letter-spacing:.07em;text-transform:uppercase;padding:6px 11px;border-radius:999px}
-@media(max-width:520px){.promo-strip{font-size:12px;padding:8px 8px 8px 12px;gap:8px}.ps-items{width:100%;order:3}}
-
-#promo{grid-column:1/-1;padding-top:26px;scroll-margin-top:20px}
-.promo-card{position:relative;background:linear-gradient(150deg,#1b1510,#100d0a);border:2px solid var(--gold);border-radius:18px;overflow:hidden;box-shadow:0 0 44px rgba(242,181,68,.14)}
-.promo-media{position:relative;aspect-ratio:5/2;max-height:430px;background:#000;overflow:hidden}
-.promo-media img{width:100%;height:100%;object-fit:cover;object-position:center 55%;display:block}
-.promo-tag{position:absolute;top:12px;left:12px;background:var(--gold);color:#111;font-family:var(--f-head);font-size:16px;letter-spacing:.06em;text-transform:uppercase;padding:6px 15px;border-radius:999px;transform:rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.55)}
-.promo-body{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;padding:22px 24px 24px}
-.promo-body h2{font-family:var(--f-head);font-weight:400;font-size:clamp(28px,4.4vw,42px);line-height:.95;text-transform:uppercase;letter-spacing:.02em}
-.promo-body h2 em{font-style:normal;color:var(--gold);display:block}
-.promo-incl{list-style:none;display:flex;flex-direction:column;gap:5px;font-size:14px;color:#ded2c0;margin-top:12px}
-.promo-incl li::before{content:"✓ ";color:var(--gold);font-weight:700}
-.promo-fine{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px;border-top:1px dashed #3a2c1c;padding-top:10px}
-.promo-fine b{color:var(--cream)}
-.promo-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.promo-opts label{display:flex;flex-direction:column;gap:5px;font-family:var(--f-body);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
-.promo-opts label:last-child{grid-column:1/-1}
-.promo-opts select{width:100%;background:#0d0b0a;color:var(--cream);border:1px solid #3a2c1c;border-radius:8px;padding:9px 10px;font-family:var(--f-body);font-size:13px;text-transform:none;letter-spacing:0}
-.promo-price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px}
-.promo-price{font-family:var(--f-head);font-weight:400;font-size:44px;line-height:1;color:var(--gold);letter-spacing:.02em}
-.promo-old{color:#9c8f7e;text-decoration:line-through;font-size:15px}
-.promo-save{background:rgba(242,181,68,.15);border:1px solid rgba(242,181,68,.55);color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
-.promo-cta{width:100%;margin-top:12px;font-family:var(--f-head);font-weight:400;font-size:18px;letter-spacing:.06em;padding:13px 20px}
-@media(max-width:820px){.promo-body{grid-template-columns:1fr;gap:16px}.promo-media{aspect-ratio:16/9}.promo-opts{grid-template-columns:1fr}.promo-price{font-size:38px}}
-</style></head><body>
-<header>
- <video id="headerVideo" src="assets/header-smash.m4v" autoplay muted loop playsinline></video>
- <div class="header-shade"></div>
- <img class="logo" src="assets/logo.png" alt="Retro Bull">
- <div class="kicker">Barrio Obrero · Bello</div>
- <h1>La smash <em>más rápida</em><br>de Bello</h1>
- <p class="sub">Carne 100% artesanal a la parrilla smash. Arma tu pedido tú mismo: elige mesa, llevar o domicilio y paga. Lista en ~15 min.</p>
- <div class="badges"><span class="badge">100% carne artesanal</span><span class="badge">Lista en ~15 min</span><span class="badge">Auto-servicio</span><span class="badge">Desde $19.900</span></div>
- <a class="btn" href="#carta">Ver carta y armar pedido</a>
-<div class="howto"><strong>Arma tu pedido</strong><p>Agrega productos al carrito, elige si es para mesa, llevar o domicilio y confirma al pagar. Tu pedido se envía solo al final.</p></div>
-<a class="promo-strip" href="#promo"><span class="ps-tag">🔥 Una no alcanza</span><span class="ps-items">2 smash + papas + gaseosa</span><span class="ps-old">$49.300</span><b class="ps-price">$39.900</b><span class="ps-save">Ahorras $9.400</span></a>
+<header class="site-head">
+  <a class="logo-link" href="#top" aria-label="Retro Bull — inicio">
+    <img src="assets/logo.png" alt="Retro Bull Burger & Grill">
+  </a>
+  <nav class="nav-links" aria-label="Navegación principal">
+    <a href="#carta">La carta</a>
+    <a href="#rellenas">Rellenas</a>
+    <a href="#retro">Retro</a>
+    <a href="#bebidas">Bebidas</a>
+    <a href="#visitanos">Visítanos</a>
+  </nav>
+  <button class="head-cart" id="headCart" type="button" aria-label="Ver mi pedido">
+    Mi pedido <span id="bagCount">0</span>
+  </button>
 </header>
-<main class="wrap">
-<section id="carta"><div class="mega-head"><span class="mega-kicker">Nuestra carta</span><div class="mega-marquee" aria-hidden="true"><div class="mega-track"><span class="mega-group">Smash Burger · Smash Burger ·</span><span class="mega-group">Smash Burger · Smash Burger ·</span></div></div><h2 class="sr-only">Smash Burger</h2></div>
-<div class="grid"><article class="card reveal hot" style="--d:0.0s"><span class="hotbadge">🔥 La más pedida</span>
-      <div class="card-img"><img src="assets/smash-clasica.png" alt="SMASH CLÁSICA" loading="lazy"></div>
-      <div class="card-body">
-        <div class="card-top"><h3>SMASH CLÁSICA</h3><span class="price">$19.900</span></div>
-        <div class="macros"><span>≈ 740 Cal</span><span>49 g proteína</span></div><span class="timebadge">⏱ Lista en ~15 min</span>
-        <ul class="ings"><li>Pan brioche</li><li>Carne smash</li><li>Pepinillo</li><li>Queso cheddar</li><li>Salsa de la casa</li><li>Tocineta</li><li>Topping cebolla y tocineta</li></ul>
-        <button class="add" data-id="clasica">+ Añadir al carrito</button>
-      </div>
-    </article><article class="card reveal" style="--d:0.05s">
-      <div class="card-img"><img src="assets/oklahoma.png" alt="OKLAHOMA" loading="lazy"></div>
-      <div class="card-body">
-        <div class="card-top"><h3>OKLAHOMA</h3><span class="price">$23.900</span></div>
-        <div class="macros"><span>≈ 735 Cal</span><span>48 g proteína</span></div><span class="timebadge">⏱ Lista en ~15 min</span>
-        <ul class="ings"><li>Pan brioche</li><li>Carne smash</li><li>Cebolla</li><li>Pepinillo</li><li>Queso cheddar</li><li>Salsa de la casa</li><li>Tocineta</li><li>Topping cebolla y tocineta</li></ul>
-        <button class="add" data-id="oklahoma">+ Añadir al carrito</button>
-      </div>
-    </article><article class="card reveal" style="--d:0.1s">
-      <div class="card-img"><img src="assets/super-smash.png" alt="SUPER SMASH" loading="lazy"></div>
-      <div class="card-body">
-        <div class="card-top"><h3>SUPER SMASH</h3><span class="price">$23.900</span></div>
-        <div class="macros"><span>≈ 1050 Cal</span><span>65 g proteína</span></div><span class="timebadge">⏱ Lista en ~15 min</span>
-        <ul class="ings"><li>Doble carne smash</li><li>Doble queso cheddar</li><li>Doble tocineta</li><li>Mermelada de tocineta</li><li>Pepinillos</li><li>Salsa de la casa</li></ul>
-        <button class="add" data-id="super">+ Añadir al carrito</button>
-      </div>
-    </article>
-<div id="promo">
-  <div class="promo-card">
-    <div class="promo-media">
-      <img src="assets/promo-combo.jpg" alt="Combo doble: 2 hamburguesas + papas a la francesa + gaseosa" loading="lazy">
-      <span class="promo-tag">Solo hoy</span>
-    </div>
-    <div class="promo-body">
-      <div>
-        <h2>Una no alcanza<em>2 smash + papas + gaseosa</em></h2>
-        <ul class="promo-incl">
-          <li>2 hamburguesas a tu gusto</li>
-          <li>1 porción de papas a la francesa</li>
-          <li>1 gaseosa personal (lata 237 ml)</li>
-        </ul>
-        <p class="promo-fine">Domicilio hasta las <b>10:00 p.m.</b> · <b>Hasta agotar existencias</b> · No acumulable con otras promociones.</p>
-      </div>
-      <div>
-        <div class="promo-opts">
-          <label>Hamburguesa 1<select id="pb1"></select></label>
-          <label>Hamburguesa 2<select id="pb2"></select></label>
-          <label>Gaseosa<select id="pg"></select></label>
-        </div>
-        <div class="promo-price-row"><span class="promo-price" id="promoPrice">$39.900</span><span class="promo-old" id="promoOld">$49.300</span><span class="promo-save" id="promoSave">Ahorras $9.400</span></div>
-        <button class="btn promo-cta" id="addPromo" type="button">+ Añadir la promo al carrito</button>
-      </div>
-    </div>
-  </div>
-</div>
-<article class="card video-card"><video src="assets/smash-video.m4v" autoplay muted loop playsinline></video></article></div></section>
-<section><div class="wrap"><div class="mega-head"><span class="mega-kicker">Para elegir</span><div class="mega-marquee" aria-hidden="true"><div class="mega-track"><span class="mega-group">Agranda tu hamburguesa ·</span><span class="mega-group">Agranda tu hamburguesa ·</span></div></div><h2 class="sr-only">Agranda tu hamburguesa</h2><p class="mega-sub">Súmale papas a la francesa por solo $5.000.</p></div>
-<div class="grid" style="max-width:560px;margin:0 auto">
- <article class="card reveal"><div class="card-img"><img src="assets/papas.jpg" alt="Papas a la francesa"></div><div class="card-body"><div class="card-top"><h3>Papas a la francesa</h3><span class="price">$5.000</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Doraditas y crujientes. El acompañamiento perfecto para tu smash.</p><button class="add" data-id="papas">+ Añadir al carrito</button></div></article>
-</div></div></section>
-<section><div class="wrap"><div class="mega-head"><span class="mega-kicker">Para compartir</span><div class="mega-marquee" aria-hidden="true"><div class="mega-track"><span class="mega-group">El Chuzo y las Papas Retro ·</span><span class="mega-group">El Chuzo y las Papas Retro ·</span></div></div><h2 class="sr-only">El Chuzo y las Papas Retro</h2><p class="mega-sub">Para los que quieren algo más que una hamburguesa.</p></div>
-<div class="grid">
- <article class="card reveal"><div class="card-img"><img src="assets/pdf_p4_0.jpg" alt="Chuzo Retro"></div><div class="card-body"><div class="card-top"><h3>Chuzo Retro</h3><span class="price">$24.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Chuzo de pollo con tocineta, papas y arepa con queso mozzarella.</p><button class="add" data-id="chuzo">+ Añadir al carrito</button></div></article>
- <article class="card reveal"><div class="card-img"><img src="assets/pdf_p4_1.png" alt="Papas Retro"></div><div class="card-body"><div class="card-top"><h3>Papas Retro</h3><span class="price">$23.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Papas con salchicha, tocineta picada, carne, queso mozzarella, queso crema, mermelada de tocineta y salsa de la casa.</p><button class="add" data-id="papasretro">+ Añadir al carrito</button></div></article>
-</div></div></section>
-<section class="rellenas"><div class="wrap"><div class="mega-head"><div class="mega-marquee" aria-hidden="true"><div class="mega-track"><span class="mega-group">Nuestras Especiales ·</span><span class="mega-group">Nuestras Especiales ·</span></div></div><h2 class="sr-only">Nuestras Especiales</h2><p class="mega-sub">Elige tu rellena favorita.</p></div><div class="grid"><article class="card reveal"><div class="card-img"><img src="assets/rellena-mexicana.jpg" alt="Rellena Mexicana"></div><div class="card-body"><div class="card-top"><h3>Rellena Mexicana</h3><span class="price">$23.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Queso cheddar, tocineta ahumada, chile con carne, jalapeños, guacamole, nachos y salsa de la casa.</p><button class="add" data-id="rel-mexicana">+ Añadir al carrito</button></div></article><article class="card reveal"><div class="card-img"><img src="assets/rellena-americana.jpg" alt="Rellena Americana"></div><div class="card-body"><div class="card-top"><h3>Rellena Americana</h3><span class="price">$23.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Queso cheddar, tocineta ahumada, mermelada de tocineta, queso crema, pepinillos y salsa de la casa.</p><button class="add" data-id="rel-americana">+ Añadir al carrito</button></div></article><article class="card reveal"><div class="card-img"><img src="assets/rellena-italiana.jpg" alt="Rellena Italiana"></div><div class="card-body"><div class="card-top"><h3>Rellena Italiana</h3><span class="price">$23.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Queso mozzarella, tocineta ahumada, finas hierbas, tomate asado, salsa napolitana y salsa de la casa.</p><button class="add" data-id="rel-italiana">+ Añadir al carrito</button></div></article><article class="card reveal"><div class="card-img"><img src="assets/rellena-argentina.jpg" alt="Rellena Argentina"></div><div class="card-body"><div class="card-top"><h3>Rellena Argentina</h3><span class="price">$23.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Queso cheddar, tocineta ahumada, chorizo ahumado, chimichurri y salsa de la casa.</p><button class="add" data-id="rel-argentina">+ Añadir al carrito</button></div></article><article class="card reveal"><div class="card-img"><img src="assets/rellena-colombiana.jpg" alt="Rellena Colombiana"></div><div class="card-body"><div class="card-top"><h3>Rellena Colombiana</h3><span class="price">$23.900</span></div><p style="color:#ded2c0;font-family:var(--f-body);font-size:13px">Queso cheddar, tocineta ahumada, hogao típico, plátano maduro y salsa de la casa.</p><button class="add" data-id="rel-colombiana">+ Añadir al carrito</button></div></article>
-<article class="card video-card"><video src="assets/rellenas-video.m4v" autoplay muted loop playsinline></video></article></div></div></section>
-<!-- MICHELADAS OCULTAS: sin insumos. Para reactivar, quitar estos comentarios.
-<section class="michelada"><div class="wrap mich-grid">
- <img src="assets/pdf_p5_0.png" alt="Micheladas Retro Bull">
- <div><div class="sec-head" style="text-align:left"><span>Para acompañar</span><h2>Micheladas</h2></div>
- <p style="color:#ded2c0;margin-bottom:16px">Cereza, limón o fresa. Con sal y especias en el borde.</p>
- <div class="mich-item"><strong>Michelada de cereza</strong><span><b>$5.000</b> <button class="add-mini" data-id="mich-cereza">+ Añadir</button></span></div><div class="mich-item"><strong>Michelada de limón</strong><span><b>$5.000</b> <button class="add-mini" data-id="mich-limon">+ Añadir</button></span></div><div class="mich-item"><strong>Michelada de fresa</strong><span><b>$5.000</b> <button class="add-mini" data-id="mich-fresa">+ Añadir</button></span></div></div>
-</div></section>
--->
-<section><div class="sec-head"><h2>Gaseosas</h2></div>
-<img class="gas-img" src="assets/pdf_p5_1.png" alt="Gaseosas Retro Bull">
-<ul class="gas-grid"><li><span>Coca-Cola 350 ml</span><span><b>$5.500</b> <button class="add-mini" data-id="gas0">+ Añadir</button></span></li><li><span>Quatro 237 ml</span><span><b>$4.500</b> <button class="add-mini" data-id="gas1">+ Añadir</button></span></li><li><span>Premio 237 ml</span><span><b>$4.500</b> <button class="add-mini" data-id="gas2">+ Añadir</button></span></li><li><span>Coca-Cola 237 ml</span><span><b>$4.500</b> <button class="add-mini" data-id="gas3">+ Añadir</button></span></li><li><span>Fuze Tea Negro 400 ml</span><span><b>$5.500</b> <button class="add-mini" data-id="gas4">+ Añadir</button></span></li><li><span>Quatro 400 ml</span><span><b>$5.500</b> <button class="add-mini" data-id="gas5">+ Añadir</button></span></li><li><span>Del Valle Naranja 400 ml</span><span><b>$5.500</b> <button class="add-mini" data-id="gas6">+ Añadir</button></span></li><li><span>Agua 600 ml</span><span><b>$5.000</b> <button class="add-mini" data-id="gas7">+ Añadir</button></span></li><li><span>Soda sin sabor 237 ml</span><span><b>$5.000</b> <button class="add-mini" data-id="gas8">+ Añadir</button></span></li><li><span>Coca-Cola Zero</span><span><b>$4.500</b> <button class="add-mini" data-id="gas9">+ Añadir</button></span></li></ul></section>
-</main>
-<footer><p style="color:var(--gold);font-weight:bold">312 635 7425</p><p>Cra. 54 # 33-44, Barrio Obrero, Bello, Antioquia</p><p>Domicilios por inDrive · entrega en portería de conjuntos y unidades privadas</p>
-<div class="rate-box"><h3>¿Cómo estuvo el servicio?</h3><p class="note">Queremos saber cómo estuvo tu experiencia. Nos importa de verdad y cada comentario nos ayuda a servirte mejor. 💛</p>
-<div class="stars" id="stars"><button data-star="1">★</button><button data-star="2">★</button><button data-star="3">★</button><button data-star="4">★</button><button data-star="5">★</button></div>
-<textarea id="rateComment" placeholder="Cuéntanos cómo estuvo tu experiencia… nos encanta leerte 💛"></textarea>
-<button class="btn" id="sendRate">Enviar calificación</button><p class="note" id="rateDone" style="color:var(--gold);display:none">¡Gracias por tu opinión!</p></div></footer>
 
-<div id="videoOverlay">
- <video id="cartVideo" src="assets/promo.mp4" muted playsinline preload="auto"></video>
- <button id="skipVideo">Saltar video</button>
-</div>
-<button id="toTop" aria-label="Volver al inicio del menú">↑</button>
-<div id="cartbar"><span id="cartinfo">0 productos · $0</span><button id="opencart">Ver carrito y pagar →</button></div>
-<div id="overlay"><div id="panel">
- <button id="close">×</button><h2>Tu pedido</h2><div id="lines"></div><div class="total"><span>Total</span><span id="total">$0</span></div>
- <div id="checkout">
-  <h3>¿Cómo lo quieres?</h3>
-  <div class="modes">
-   <label><input type="radio" name="mode" value="Mesa" checked> En mesa</label>
-   <label><input type="radio" name="mode" value="Para llevar"> Para llevar</label>
-   <label><input type="radio" name="mode" value="Domicilio"> Domicilio</label>
+<main>
+  <!-- ============ UNIVERSO RETRO BULL ============ -->
+  <section class="hero" id="hero" data-theme="clasica" aria-label="Experiencia Retro Bull · Smash Burger">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="grill-smoke sm-a"></span>
+      <span class="grill-smoke sm-b"></span>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span>Barrio Obrero · Bello</span></div>
+        <div class="slogan">La smash más rápida de Bello</div>
+        <h1 id="heroTitle">SMASH <em>CLÁSICA</em></h1>
+        <div class="tag-line">
+          <span id="heroTag">Smash Burger</span>
+          <span class="badge" id="heroBadge">La original</span>
+        </div>
+        <p class="lead" id="heroLead">Carne en smash, queso cheddar, tocineta, mermelada de tocineta, pepinillos y salsa de la casa.</p>
+        <div class="price-row">
+          <span class="price" id="heroPrice">$22.900</span>
+          <span class="currency">COP</span>
+          <span class="note-mini">Precio de carta</span>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-gold" id="heroAdd" type="button">Añadir al pedido</button>
+          <a class="btn btn-ghost" href="#carta">Ver carta completa</a>
+        </div>
+        <p class="trust"><b>100% carne artesanal</b> · A la parrilla · <b>Pedidos por WhatsApp</b></p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-stage" id="heroStage">
+          <div class="stage-word-wrap" aria-hidden="true"><div class="stage-word" id="heroWord">CLÁSICA</div></div>
+
+          <div class="floaties" aria-hidden="true">
+            <i style="--x:8%;--y:70%;--s:5px;--t:7s;--d:-1s"></i>
+            <i style="--x:20%;--y:26%;--s:4px;--t:9s;--d:-4s"></i>
+            <i style="--x:83%;--y:22%;--s:6px;--t:8s;--d:-2s"></i>
+            <i style="--x:72%;--y:78%;--s:4px;--t:10s;--d:-6s"></i>
+            <i style="--x:47%;--y:10%;--s:3px;--t:8.5s;--d:-3s"></i>
+            <i style="--x:93%;--y:58%;--s:5px;--t:11s;--d:-5s"></i>
+            <i style="--x:5%;--y:48%;--s:3px;--t:9.5s;--d:-2.5s"></i>
+            <i style="--x:60%;--y:38%;--s:3px;--t:10.5s;--d:-7s"></i>
+            <i style="--x:34%;--y:82%;--s:4px;--t:8s;--d:-4.5s"></i>
+            <i style="--x:78%;--y:46%;--s:3px;--t:9s;--d:-1.5s"></i>
+          </div>
+
+          <div class="floating-ings" aria-hidden="true">
+            <span class="ing ing-cheese" style="--ix:6%;--iy:24%;--id:0s;--it:7s">
+              <svg viewBox="0 0 100 100"><path d="M18 62 L62 22 L84 38 L42 82 Z" fill="#ffb52e" stroke="#e08a12" stroke-width="4" stroke-linejoin="round"/><circle cx="51" cy="55" r="6" fill="#e08a12" opacity=".7"/><circle cx="66" cy="43" r="4.5" fill="#e08a12" opacity=".7"/><circle cx="41" cy="68" r="3.8" fill="#e08a12" opacity=".7"/></svg>
+            </span>
+            <span class="ing ing-pickle" style="--ix:82%;--iy:31%;--id:-2s;--it:8s">
+              <svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="26" ry="36" transform="rotate(28 50 54)" fill="#6c9a2f" stroke="#365a16" stroke-width="4"/><path d="M38 40c8 4 14 12 16 22" stroke="#a9cf68" stroke-width="5" stroke-linecap="round" fill="none"/><g fill="#365a16"><circle cx="45" cy="44" r="2.5"/><circle cx="55" cy="52" r="2.5"/><circle cx="47" cy="60" r="2.5"/><circle cx="61" cy="63" r="2.3"/></g></svg>
+            </span>
+            <span class="ing ing-tomato" style="--ix:10%;--iy:63%;--id:-4s;--it:9s">
+              <svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#e23b2a" stroke="#8d1710" stroke-width="4"/><circle cx="50" cy="54" r="24" fill="#ff6a52"/><path d="M50 30v48M26 54h48M33 37l34 34M67 37L33 71" stroke="#ffc1b3" stroke-width="3" opacity=".7"/></svg>
+            </span>
+            <span class="ing ing-onion" style="--ix:88%;--iy:64%;--id:-1.5s;--it:7.5s">
+              <svg viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="38" ry="22" transform="rotate(-20 50 52)" fill="none" stroke="#b04a8a" stroke-width="10"/><ellipse cx="50" cy="52" rx="38" ry="22" transform="rotate(-20 50 52)" fill="none" stroke="#f7e6f1" stroke-width="4"/></svg>
+            </span>
+            <span class="ing ing-bacon" style="--ix:24%;--iy:12%;--id:-3s;--it:8.5s">
+              <svg viewBox="0 0 100 100"><path d="M12 44c14-18 28 10 42-4s28 8 34-10v26c-12 16-24-4-38 8s-26-4-38 8z" fill="#b52a22" stroke="#5e120e" stroke-width="4"/><path d="M16 48c12-12 24 8 38-2s24 6 30-6" fill="none" stroke="#ffe0c2" stroke-width="5" stroke-linecap="round"/></svg>
+            </span>
+            <span class="ing ing-jalapeno" style="--ix:70%;--iy:86%;--id:-5s;--it:10s">
+              <svg viewBox="0 0 100 100"><path d="M24 30c26 4 42 22 44 48-22-2-42-16-52-38 14 8 26 12 38 14-10-8-20-16-30-24z" fill="#3e8e2f" stroke="#1f4a16" stroke-width="4" stroke-linejoin="round"/><path d="M34 40c8 12 18 22 30 30" stroke="#9ed47e" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+            </span>
+          </div>
+
+          <div class="ghost-dishes">
+            <button class="ghost-dish ghost-1" id="ghostBtnA" type="button" aria-label="Ver otro plato">
+              <img id="ghostA" alt="" draggable="false">
+            </button>
+            <button class="ghost-dish ghost-2" id="ghostBtnB" type="button" aria-label="Ver otro plato">
+              <img id="ghostB" alt="" draggable="false">
+            </button>
+            <button class="ghost-dish ghost-3" id="ghostBtnC" type="button" aria-label="Ver otro plato">
+              <img id="ghostC" alt="" draggable="false">
+            </button>
+          </div>
+
+          <div class="stage-ring" id="ringScene" aria-hidden="true">
+            <div class="ring-aura"></div>
+            <svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="grillMetal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffe2a2"/><stop offset=".26" stop-color="#c97a22"/><stop offset=".5" stop-color="#ffd070"/><stop offset=".74" stop-color="#984713"/><stop offset="1" stop-color="#ffe0a0"/>
+                </linearGradient>
+                <linearGradient id="grillPlate" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#40271a"/><stop offset="1" stop-color="#120b08"/>
+                </linearGradient>
+                <radialGradient id="grillFire" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#ff8a24" stop-opacity=".9"/><stop offset=".55" stop-color="#d43a12" stop-opacity=".5"/><stop offset="1" stop-color="#d43a12" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="glowBlur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="15"/></filter>
+              </defs>
+              <ellipse cx="300" cy="134" rx="240" ry="82" fill="none" stroke="#ff8a24" stroke-width="34" opacity=".38" filter="url(#glowBlur)"/>
+              <ellipse cx="300" cy="143" rx="236" ry="80" fill="none" stroke="#5b2a10" stroke-width="13" opacity=".9"/>
+              <ellipse cx="300" cy="137" rx="188" ry="54" fill="url(#grillFire)" opacity=".85"/>
+              <ellipse cx="300" cy="132" rx="236" ry="80" fill="url(#grillPlate)" stroke="url(#grillMetal)" stroke-width="11"/>
+              <ellipse cx="300" cy="124" rx="231" ry="76" fill="none" stroke="rgba(255,246,220,.85)" stroke-width="2.5"/>
+              <ellipse cx="300" cy="130" rx="206" ry="62" fill="#170c08" stroke="rgba(255,180,80,.35)" stroke-width="1.5"/>
+              <g stroke="url(#grillMetal)" stroke-width="3.4" opacity=".48" stroke-linecap="round">
+                <line x1="150" y1="104" x2="450" y2="104"/>
+                <line x1="120" y1="118" x2="480" y2="118"/>
+                <line x1="110" y1="132" x2="490" y2="132"/>
+                <line x1="124" y1="146" x2="476" y2="146"/>
+                <line x1="152" y1="158" x2="448" y2="158"/>
+              </g>
+              <ellipse cx="300" cy="134" rx="200" ry="58" fill="url(#grillFire)" opacity=".55"/>
+              <g class="ring-spark">
+                <circle r="5.5" fill="#fff0c0" stroke="#ff8a24" stroke-width="1.6">
+                  <animateMotion dur="8s" repeatCount="indefinite" path="M 64,132 A 236,80 0 1,1 536,132 A 236,80 0 1,1 64,132"/>
+                </circle>
+                <circle r="3.4" fill="#ffb23e">
+                  <animateMotion dur="11.5s" repeatCount="indefinite" begin="-4s" path="M 536,132 A 236,80 0 1,1 64,132 A 236,80 0 1,1 536,132"/>
+                </circle>
+                <circle r="2.6" fill="#ff7a1a">
+                  <animateMotion dur="14s" repeatCount="indefinite" begin="-7s" path="M 64,132 A 236,80 0 1,1 536,132 A 236,80 0 1,1 64,132"/>
+                </circle>
+              </g>
+            </svg>
+          </div>
+
+          <div class="stage-top">
+            <span id="slideNum">01</span>
+            <span class="stage-brand">RETRO BULL · BURGER &amp; GRILL</span>
+            <span id="slideTotal">/ 04</span>
+          </div>
+
+          <div class="dish-carousel" id="dishCarousel" aria-live="polite"></div>
+
+          <div class="belt-dock" id="beltDock" role="group" aria-label="Cambiar de antojo"></div>
+
+          <div class="stage-controls" aria-hidden="false">
+            <button class="arrow" id="prevBtn" type="button" aria-label="Anterior">‹</button>
+            <button class="arrow" id="nextBtn" type="button" aria-label="Siguiente">›</button>
+          </div>
+
+          <div class="stage-foot">
+            <span id="stageCaption">SMASH CLÁSICA · $22.900</span>
+            <span id="stageHint">Mueve el mouse ↔ o desliza para cambiar de antojo</span>
+          </div>
+        </div>
+
+        <aside class="dish-panel" aria-label="En este plato">
+          <div class="panel-head">
+            <span class="panel-kicker">En este plato</span>
+            <span class="panel-count" id="panelCount">6 ingredientes</span>
+          </div>
+          <strong class="panel-title" id="panelTitle">Smash Clásica</strong>
+          <div class="ing-list" id="ingList"></div>
+          <div class="panel-total"><span>Precio</span><strong id="panelPrice">$22.900</strong></div>
+          <button class="panel-add" id="panelAdd" type="button">Añadir al pedido</button>
+          <p class="panel-note">Las observaciones (sin pepinillo, sin salsa…) las escribes al armar tu pedido.</p>
+        </aside>
+      </div>
+    </div>
+    <div class="theme-sweep" id="themeSweep" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ CINTA ============ -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span class="ticker-group">
+        <b>SMASH CLÁSICA</b><i>🔥</i><b>SUPER SMASH</b><i>🔥</i><b>OKLAHOMA</b><i>🔥</i><b>RELLENA AMERICANA</b><i>🔥</i><b>PAPAS RETRO</b><i>🔥</i><b>CHUZO RETRO</b><i>🔥</i><b>SODAS</b><i>🔥</i><b>GASEOSAS</b><i>🔥</i>
+      </span>
+      <span class="ticker-group">
+        <b>SMASH CLÁSICA</b><i>🔥</i><b>SUPER SMASH</b><i>🔥</i><b>OKLAHOMA</b><i>🔥</i><b>RELLENA AMERICANA</b><i>🔥</i><b>PAPAS RETRO</b><i>🔥</i><b>CHUZO RETRO</b><i>🔥</i><b>SODAS</b><i>🔥</i><b>GASEOSAS</b><i>🔥</i>
+      </span>
+    </div>
   </div>
-  <div class="field show" id="f-mesa"><input id="mesa" placeholder="Número de mesa"></div>
-  <div class="field" id="f-llevar"><input id="nombre" placeholder="Tu nombre"></div>
-  <div class="field" id="f-dom"><input id="dir" placeholder="Dirección y barrio"><input id="tel" placeholder="Teléfono / WhatsApp" style="margin-top:8px"><input id="ref" placeholder="Referencias (opcional)" style="margin-top:8px"><p class="note" style="color:var(--gold);margin-top:10px">🚪 Si es conjunto cerrado, apartamento o unidad privada, entregamos en <b>portería</b>. Por favor baja a recibir tu pedido. El domicilio se envía por la app <b>inDrive</b>.</p></div>
-  <h3>Datos de contacto</h3>
-  <input id="contacto" placeholder="Nombre y teléfono (para confirmar)">
-  <h3>Método de pago</h3>
-  <select id="pago"><option>Transferencia</option><option>Efectivo</option></select>
-   <div class="bankbox" id="bankbox">
-     <div class="bank-title">💳 Pago por transferencia</div>
-     <div class="bank-name">MARIO JEREZ</div>
-     <div class="bank-key" id="bankKey">316 465 7690</div>
-     <button class="bank-copy" id="copyBank" type="button">📋 Copiar llave</button>
-   </div>
-  <p class="note">Tu pedido se arma y pasa a cocina al confirmar el pago. El mesero solo te lo entrega.</p>
-  <button id="pay">Confirmar pago y enviar pedido</button>
-  <div class="note" id="done" style="display:none;color:var(--gold);font-weight:bold">✅ Pedido enviado. Te esperamos.</div>
- </div>
-</div></div>
-<script>
-const P={"clasica": {"name": "SMASH CLÁSICA", "price": 19900}, "oklahoma": {"name": "OKLAHOMA", "price": 23900}, "super": {"name": "SUPER SMASH", "price": 23900}, "mich-cereza": {"name": "Michelada de cereza", "price": 5000}, "mich-limon": {"name": "Michelada de limón", "price": 5000}, "mich-fresa": {"name": "Michelada de fresa", "price": 5000}, "gas0": {"name": "Coca-Cola 350 ml", "price": 5500}, "gas1": {"name": "Quatro 237 ml", "price": 4500}, "gas2": {"name": "Premio 237 ml", "price": 4500}, "gas3": {"name": "Coca-Cola 237 ml", "price": 4500}, "gas4": {"name": "Fuze Tea Negro 400 ml", "price": 5500}, "gas5": {"name": "Quatro 400 ml", "price": 5500}, "gas6": {"name": "Del Valle Naranja 400 ml", "price": 5500}, "gas7": {"name": "Agua 600 ml", "price": 5000}, "gas8": {"name": "Soda sin sabor 237 ml", "price": 5000}, "gas9": {"name": "Coca-Cola Zero", "price": 4500}, "gas10": {"name": "Cherry Cola", "price": 6000}, "papas": {"name": "Papas a la francesa", "price": 5000}, "chuzo": {"name": "Chuzo Retro", "price": 24900}, "papasretro": {"name": "Papas Retro", "price": 23900}, "rel-mexicana": {"name": "Rellena Mexicana", "price": 23900}, "rel-americana": {"name": "Rellena Americana", "price": 23900}, "rel-italiana": {"name": "Rellena Italiana", "price": 23900}, "rel-argentina": {"name": "Rellena Argentina", "price": 23900}, "rel-colombiana": {"name": "Rellena Colombiana", "price": 23900}};
-let cart={};let notes={};
-const money=n=>"$"+n.toLocaleString("es-CO");
-/* ===== PROMO DEL DÍA ===== */
-const PROMO_BASE=39900,PROMO_REF=19900,PROMO_PAPAS=5000,PROMO_DRINK=4500;
-const PROMO_BURGERS=["clasica","oklahoma","super","rel-mexicana","rel-americana","rel-italiana","rel-argentina","rel-colombiana"];
-const PROMO_DRINKS=["gas3","gas1","gas2","gas0","gas9","gas4","gas5","gas6","gas8","gas7"];
-function promoCalc(){
- const b1=document.getElementById("pb1").value,b2=document.getElementById("pb2").value,d=document.getElementById("pg").value;
- const total=PROMO_BASE+(P[b1].price-PROMO_REF)+(P[b2].price-PROMO_REF)+(P[d].price-PROMO_DRINK);
- const old=P[b1].price+P[b2].price+PROMO_PAPAS+P[d].price;
- return {b1:b1,b2:b2,d:d,total:total,old:old,save:old-total};
-}
-function promoPaint(){
- const r=promoCalc();
- document.getElementById("promoPrice").textContent=money(r.total);
- document.getElementById("promoOld").textContent=money(r.old);
- document.getElementById("promoSave").textContent="Ahorras "+money(r.save);
-}
-function promoSetup(){
- const b1=document.getElementById("pb1"),b2=document.getElementById("pb2"),dg=document.getElementById("pg");
- if(!b1)return;
- const fill=(sel,list)=>{sel.innerHTML=list.map(id=>'<option value="'+id+'">'+P[id].name+'</option>').join("");};
- fill(b1,PROMO_BURGERS);fill(b2,PROMO_BURGERS);fill(dg,PROMO_DRINKS);
- [b1,b2,dg].forEach(s=>s.onchange=promoPaint);
- const ap=document.getElementById("addPromo");
- ap.onclick=function(){
-  const r=promoCalc(),key="promo:"+r.b1+":"+r.b2+":"+r.d;
-  P[key]={name:"COMBO DOBLE · "+P[r.b1].name+" + "+P[r.b2].name+" + "+P[r.d].name,price:r.total};
-  cart[key]=(cart[key]||0)+1;track("promo");paint();
-  ap.textContent="✅ Promo agregada al carrito";ap.disabled=true;
-  setTimeout(()=>{ap.textContent="+ Añadir la promo al carrito";ap.disabled=false;},1500);
- };
- promoPaint();
-}
-function track(id){try{const d=JSON.parse(localStorage.getItem("retro_clicks")||"{}");d[id]=(d[id]||0)+1;localStorage.setItem("retro_clicks",JSON.stringify(d));}catch(e){}}
-function paint(){
- let c=0,t=0,lines="";
- for(const id in cart){const q=cart[id],p=P[id];c+=q;t+=q*p.price;
-  const noObs=id.startsWith("mich")||id.startsWith("gas");
-  lines+=`<div class="cart-item"><div class="line"><span class="name">${p.name}</span><span class="qty"><button data-act="minus" data-id="${id}">−</button><span>${q}</span><button data-act="plus" data-id="${id}">+</button></span><b>${money(q*p.price)}</b></div>${noObs?"":`<input class="obs" data-id="${id}" placeholder="Observación (ej. sin pepinillo)">`}</div>`;}
- if(Object.keys(cart).some(id=>id.startsWith("rel-"))&&!["clasica","oklahoma","super"].some(id=>cart[id])){
-   lines+='<div class="upsell"><span>🔥 ¿Te sumas una Smash Clásica?</span><b>$19.900</b><button id="addSmash">+ Agregar</button></div>';
-  }
- const tieneBurger=Object.keys(cart).some(id=>["clasica","oklahoma","super"].includes(id)||(id.startsWith("rel-")&&!id.endsWith("-p")));
- const tienePromo=Object.keys(cart).some(id=>id.startsWith("promo:"));
- const numBurgers=Object.keys(cart).reduce((s,id)=>s+(PROMO_BURGERS.indexOf(id)>-1?cart[id]:0),0);
- if(tieneBurger&&!cart.papas&&!tienePromo){
-   lines+='<div class="upsell"><span>🍟 Agranda tu hamburguesa con papas a la francesa</span><b>$5.000</b><button id="addPapas">+ Agregar</button></div>';
- }
- if(numBurgers>=2&&!tienePromo){
-   lines+='<div class="upsell"><span>💡 Con el <b>COMBO DOBLE</b> esas hamburguesas + papas + gaseosa te salen desde <b>$39.900</b></span><button id="goPromo">Ver combo</button></div>';
- }
- document.getElementById("lines").innerHTML=lines||"<p class='note'>Aún no agregas productos.</p>";
-  const up=document.getElementById("addSmash");if(up)up.onclick=()=>{cart.clasica=(cart.clasica||0)+1;track("clasica");paint();};
- const upP=document.getElementById("addPapas");if(upP)upP.onclick=()=>{cart.papas=(cart.papas||0)+1;track("papas");paint();};
- const gp=document.getElementById("goPromo");if(gp)gp.onclick=()=>{ov.classList.remove("show");const pr=document.getElementById("promo");if(pr)pr.scrollIntoView({behavior:"smooth",block:"center"});};
- document.querySelectorAll(".obs").forEach(i=>{i.value=notes[i.dataset.id]||"";});
- document.getElementById("total").textContent=money(t);
- document.getElementById("cartinfo").textContent=c+" producto"+(c===1?"":"s")+" · "+money(t);
- document.getElementById("cartbar").classList.toggle("show",c>0);
- document.getElementById("pay").disabled=c===0;
-}
-document.querySelectorAll(".add,.add-mini").forEach(b=>b.onclick=()=>{const id=b.dataset.id;cart[id]=(cart[id]||0)+1;track(id);paint();});
-document.getElementById("lines").addEventListener("input",e=>{if(e.target.classList.contains("obs"))notes[e.target.dataset.id]=e.target.value;});
-document.getElementById("lines").onclick=e=>{const b=e.target.closest("button");if(!b||!b.dataset.act)return;const id=b.dataset.id;if(b.dataset.act==="plus")cart[id]++;else{cart[id]--;if(cart[id]<=0)delete cart[id];}paint();};
-const ov=document.getElementById("overlay");
-const vov=document.getElementById("videoOverlay");const cv=document.getElementById("cartVideo");
-document.getElementById("opencart").onclick=()=>{cv.currentTime=0;vov.classList.add("show");cv.play().catch(()=>{});};
-cv.onended=()=>{if(!vov.classList.contains("show"))return;vov.classList.remove("show");ov.classList.add("show");};
-cv.onerror=()=>{if(!vov.classList.contains("show"))return;vov.classList.remove("show");ov.classList.add("show");};
-document.getElementById("skipVideo").onclick=()=>{cv.pause();vov.classList.remove("show");ov.classList.add("show");};
-document.getElementById("close").onclick=()=>ov.classList.remove("show");
-ov.onclick=e=>{if(e.target===ov)ov.classList.remove("show");};
-document.querySelectorAll('input[name="mode"]').forEach(r=>r.onchange=()=>{
- document.querySelectorAll(".field").forEach(f=>f.classList.remove("show"));
- const v=r.value;const id=v==="Mesa"?"f-mesa":v==="Para llevar"?"f-llevar":"f-dom";
- document.getElementById(id).classList.add("show");
-});
-document.getElementById("pay").onclick=()=>{
- const mode=document.querySelector('input[name="mode"]:checked').value;
- let extra="";
- if(mode==="Mesa")extra="Mesa: "+(document.getElementById("mesa").value||"sin número");
- if(mode==="Para llevar")extra="Para llevar · Nombre: "+(document.getElementById("nombre").value||"—");
- if(mode==="Domicilio")extra="Domicilio: "+document.getElementById("dir").value+" | Tel: "+document.getElementById("tel").value+" | Ref: "+document.getElementById("ref").value;
- let txt="*NUEVO PEDIDO — RETRO BULL*\n"+mode+" · "+extra+"\n\n";
- let t=0;
- for(const id in cart){const q=cart[id],p=P[id];t+=q*p.price;txt+="- "+q+"x "+p.name+" — "+money(q*p.price)+(notes[id]?" (Obs: "+notes[id]+")":"")+"\n";}
- txt+="\n*TOTAL: "+money(t)+"*\nPago: "+document.getElementById("pago").value+"\nContacto: "+document.getElementById("contacto").value+"\n\nConfirmo mi pedido y el pago.";
- window.open("https://wa.me/573126357425?text="+encodeURIComponent(txt),"_blank");
- document.getElementById("done").style.display="block";
- document.getElementById("pay").textContent="Pedido enviado ✓";
- document.getElementById("pay").disabled=true;
- setTimeout(()=>{ov.classList.remove("show");cart={};notes={};paint();document.getElementById("pay").disabled=false;document.getElementById("pay").textContent="Confirmar pago y enviar pedido";document.getElementById("done").style.display="none";},3500);
-};
-let rating=0;
-document.getElementById("stars").onclick=e=>{const b=e.target.closest("button");if(!b)return;rating=+b.dataset.star;document.querySelectorAll("#stars button").forEach(x=>x.classList.toggle("on",+x.dataset.star<=rating));};
-document.getElementById("sendRate").onclick=()=>{
- if(!rating){alert("Elige de 1 a 5 estrellas");return;}
- const txt="*CALIFICACIÓN DEL SERVICIO — RETRO BULL*\n"+rating+"/5 estrellas\n"+(document.getElementById("rateComment").value||"Sin comentario")+"\n\nFecha: "+new Date().toLocaleString("es-CO");
- try{const arr=JSON.parse(localStorage.getItem("retro_ratings")||"[]");arr.push({rating,comment:document.getElementById("rateComment").value,date:new Date().toISOString()});localStorage.setItem("retro_ratings",JSON.stringify(arr));}catch(e){}
- window.open("https://wa.me/573173206279?text="+encodeURIComponent(txt),"_blank");
- document.getElementById("rateDone").style.display="block";
-};
-const pagoSel=document.getElementById("pago");
-function updPago(){document.getElementById("bankbox").style.display=pagoSel.value==="Transferencia"?"block":"none";}
-pagoSel.onchange=updPago;updPago();
-document.getElementById("copyBank").onclick=()=>{try{navigator.clipboard.writeText("3164657690");}catch(e){}const b=document.getElementById("copyBank");b.textContent="✅ Llave copiada";setTimeout(()=>b.textContent="📋 Copiar llave",1800);};
-const toTop=document.getElementById("toTop");
-window.addEventListener("scroll",()=>toTop.classList.toggle("show",window.scrollY>500));
-toTop.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
-/* Letras gigantes: si el navegador no anima el CSS, las movemos con JS */
-(function(){
- const tracks=[...document.querySelectorAll(".mega-track")];
- if(!tracks.length)return;
- function arrancar(){
-  tracks.forEach(t=>{t.style.animation="none";t.style.willChange="transform";});
-  let half=tracks[0].scrollWidth/2,x=0,last=performance.now();
-  const medir=()=>{half=tracks[0].scrollWidth/2;};
-  window.addEventListener("resize",medir);
-  window.addEventListener("load",medir);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(medir).catch(()=>{});
-  function frame(now){
-   const dt=Math.min((now-last)/1000,.05);last=now;
-   x-=80*dt;
-   if(half&&-x>=half)x+=half;
-   tracks.forEach(t=>{t.style.transform="translateX("+x+"px)";});
-   requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
- }
- requestAnimationFrame(()=>{
-  const cs=getComputedStyle(tracks[0]);
-  const activa=cs.animationName!=="none"&&cs.animationPlayState!=="paused"&&parseFloat(cs.animationDuration||"0")>0;
-  if(!activa)arrancar();
- });
-})();
-promoSetup();
-paint();
-</script>
-</body></html>
+
+  <!-- ============ CARTA COMPLETA ============ -->
+  <div class="menu-wrap" id="carta">
+    <section class="menu-section" id="smash">
+      <div class="section-head">
+        <span class="kicker">Nuestra carta</span>
+        <h2>Smash <em>Burger</em></h2>
+        <p class="section-sub">Carne en smash a la plancha, pan brioche y el sabor que hace famosa a Retro Bull.</p>
+      </div>
+      <div class="menu-grid smash-grid" id="smashGrid"></div>
+    </section>
+
+    <section class="menu-section alt" id="rellenas">
+      <div class="section-head">
+        <span class="kicker">Nuestras especiales</span>
+        <h2>Las <em>rellenas</em></h2>
+        <p class="section-sub">Todas van con carne asada al carbón rellena de queso mozzarella. Elige tu favorita.</p>
+      </div>
+      <div class="menu-grid rellenas-grid" id="rellenasGrid"></div>
+    </section>
+
+    <section class="menu-section" id="retro">
+      <div class="section-head">
+        <span class="kicker">Menú Retro</span>
+        <h2>Para <em>compartir</em></h2>
+        <p class="section-sub">Papas Retro y Chuzo Retro: para los que quieren algo más que una hamburguesa.</p>
+      </div>
+      <div class="menu-grid retro-grid" id="retroGrid"></div>
+    </section>
+
+    <section class="menu-section alt" id="bebidas">
+      <div class="section-head">
+        <span class="kicker">Para acompañar</span>
+        <h2>Bebidas <em>frías</em></h2>
+        <p class="section-sub">Sodas de la casa y gaseosas para refrescar el antojo.</p>
+      </div>
+      <div class="drinks-wrap" id="bebidasWrap"></div>
+    </section>
+  </div>
+
+  <!-- ============ VISÍTANOS / FOOTER ============ -->
+  <footer class="site-footer" id="visitanos">
+    <div class="footer-inner">
+      <div class="foot-main">
+        <span class="kicker">Nos vemos en el barrio</span>
+        <h2>Retro <em>Bull</em></h2>
+        <p class="foot-slogan">La smash más rápida de Bello.</p>
+        <p class="foot-copy">Hamburguesa artesanal a la parrilla smash. Pedidos por WhatsApp para mesa, para llevar o a domicilio.</p>
+        <div class="foot-actions">
+          <a class="btn btn-gold" href="https://wa.me/573126357425?text=Hola%20Retro%20Bull%2C%20quiero%20hacer%20un%20pedido." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          <a class="btn btn-ghost" href="https://maps.google.com/?q=Cra.+54+%23+33-44,+Barrio+Obrero,+Bello,+Antioquia" target="_blank" rel="noopener">Ver ubicación</a>
+        </div>
+      </div>
+      <div class="foot-info">
+        <div class="foot-item">
+          <span class="foot-label">Dirección</span>
+          <strong>Cra. 54 # 33-44</strong>
+          <span>Barrio Obrero, Bello, Antioquia</span>
+        </div>
+        <div class="foot-item">
+          <span class="foot-label">WhatsApp pedidos</span>
+          <strong><a href="https://wa.me/573126357425" target="_blank" rel="noopener">312 635 7425</a></strong>
+        </div>
+        <div class="foot-item">
+          <span class="foot-label">Instagram</span>
+          <strong><a href="https://www.instagram.com/retro.bull/" target="_blank" rel="noopener">@RETRO.BULL</a></strong>
+        </div>
+        <div class="foot-item">
+          <span class="foot-label">Domicilios</span>
+          <span>Por <b>inDrive</b>. En conjuntos, apartamentos y unidades privadas entregamos en <b>portería</b>.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-box" id="rateBox">
+      <div>
+        <h3>¿Cómo estuvo el servicio?</h3>
+        <p class="note">Queremos saber cómo estuvo tu experiencia. Nos importa de verdad y cada comentario nos ayuda a servirte mejor. 💛</p>
+      </div>
+      <div class="rate-form">
+        <div class="stars" id="stars" role="group" aria-label="Califica de 1 a 5 estrellas">
+          <button type="button" data-star="1" aria-label="1 estrella">★</button>
+          <button type="button" data-star="2" aria-label="2 estrellas">★</button>
+          <button type="button" data-star="3" aria-label="3 estrellas">★</button>
+          <button type="button" data-star="4" aria-label="4 estrellas">★</button>
+          <button type="button" data-star="5" aria-label="5 estrellas">★</button>
+        </div>
+        <textarea id="rateComment" placeholder="Cuéntanos cómo estuvo tu experiencia… nos encanta leerte 💛"></textarea>
+        <div class="rate-actions">
+          <button class="btn btn-gold" id="sendRate" type="button">Enviar calificación</button>
+          <span class="rate-done" id="rateDone">¡Gracias por tu opinión!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Retro Bull · Burger &amp; Grill</span>
+      <span>Hecho en Bello, Antioquia</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ PEDIDO ============ -->
+<div class="cart-overlay" id="cartOverlay" aria-hidden="true">
+  <div class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <button class="cart-close" id="cartClose" type="button" aria-label="Cerrar pedido">×</button>
+    <div class="cart-head">
+      <span class="panel-kicker">Retro Bull</span>
+      <h2 id="cartTitle">Tu pedido</h2>
+    </div>
+
+    <div class="cart-lines" id="cartLines"></div>
+
+    <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
+
+    <div class="checkout">
+      <h3>¿Cómo lo quieres?</h3>
+      <div class="modes">
+        <label><input type="radio" name="mode" value="Mesa" checked><span>En mesa</span></label>
+        <label><input type="radio" name="mode" value="Para llevar"><span>Para llevar</span></label>
+        <label><input type="radio" name="mode" value="Domicilio"><span>Domicilio</span></label>
+      </div>
+
+      <div class="field show" id="f-mesa">
+        <input id="mesa" type="text" placeholder="Número de mesa" autocomplete="off">
+      </div>
+      <div class="field" id="f-llevar">
+        <input id="nombre" type="text" placeholder="Tu nombre" autocomplete="name">
+      </div>
+      <div class="field" id="f-dom">
+        <input id="dir" type="text" placeholder="Dirección y barrio" autocomplete="street-address">
+        <input id="tel" type="tel" placeholder="Teléfono / WhatsApp" autocomplete="tel">
+        <input id="ref" type="text" placeholder="Referencias (opcional)">
+        <p class="note">Domicilios por <b>inDrive</b>. Si es conjunto cerrado, apartamento o unidad privada, entregamos en <b>portería</b>; por favor baja a recibir tu pedido.</p>
+      </div>
+
+      <h3>Tus datos</h3>
+      <input id="contacto" type="text" placeholder="Nombre y teléfono (para confirmar)" autocomplete="name">
+
+      <h3>Método de pago</h3>
+      <select id="pago">
+        <option value="Transferencia">Transferencia</option>
+        <option value="Efectivo">Efectivo</option>
+      </select>
+
+      <div class="bankbox" id="bankbox">
+        <div class="bank-title">Pago por transferencia</div>
+        <div class="bank-name">MARIO JEREZ</div>
+        <div class="bank-key" id="bankKey">316 465 7690</div>
+        <button class="bank-copy" id="copyBank" type="button">Copiar llave</button>
+      </div>
+
+      <p class="note">Tu pedido pasa a cocina al confirmar el pago. Al enviar se abre WhatsApp con el resumen listo para confirmar.</p>
+      <button class="send-btn" id="sendOrder" type="button">Enviar pedido por WhatsApp</button>
+      <p class="done" id="done">Se abrió WhatsApp con tu pedido. Envíalo para confirmar. 🔥</p>
+      <a class="wa-fallback" id="waFallback" href="#" target="_blank" rel="noopener">¿No se abrió WhatsApp? Toca aquí</a>
+    </div>
+  </div>
+</div>
+
+<button class="cart-bar" id="cartBar" type="button">
+  <span id="cartBarInfo">0 productos · $0</span>
+  <b>Ver mi pedido →</b>
+</button>
+
+<button class="to-top" id="toTop" type="button" aria-label="Subir al principio">↑</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,608 @@
+(function(){
+  'use strict';
+
+  // ===== Datos de la carta (precios y descripciones del PDF MENÚ RETROBULL, sin "con papas") =====
+  const MENU = {
+    smash: [
+      {
+        id:'clasica', name:'Smash Clásica', price:22900, img:'assets/clasica.png',
+        desc:'Carne en smash, queso cheddar, tocineta, mermelada de tocineta, pepinillos y salsa de la casa.',
+        ingredients:['Carne en smash','Queso cheddar','Tocineta','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
+        badge:'La original', hero:true, theme:'clasica', big:'CLÁSICA', title:'SMASH <em>CLÁSICA</em>', cat:'Smash Burger', short:'Clásica'
+      },
+      {
+        id:'super', name:'Super Smash', price:25900, img:'assets/super.png',
+        desc:'Doble carne en smash, doble queso cheddar, doble tocineta, mermelada de tocineta, pepinillos y salsa de la casa.',
+        ingredients:['Doble carne en smash','Doble queso cheddar','Doble tocineta','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
+        badge:'Doble carne', hero:true, theme:'super', big:'SUPER', title:'SUPER <em>SMASH</em>', cat:'Smash Burger', short:'Super'
+      },
+      {
+        id:'oklahoma', name:'Oklahoma', price:23900, img:'assets/oklahoma.png',
+        desc:'Carne en smash, queso cheddar, tocineta, cebolla, mermelada de tocineta, pepinillos y salsa de la casa.',
+        ingredients:['Carne en smash','Queso cheddar','Tocineta','Cebolla','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
+        badge:'Con cebolla'
+      }
+    ],
+    rellenas: [
+      {
+        id:'rel-americana', name:'Rellena Americana', price:23900, img:'assets/rellena-americana.png',
+        desc:'Queso cheddar, tocineta ahumada, mermelada de tocineta, queso crema, pepinillos y salsa de la casa.',
+        ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Mermelada de tocineta','Queso crema','Pepinillos','Salsa de la casa'],
+        badge:'Rellena de queso', hero:true, theme:'americana', big:'AMERICANA', title:'RELLENA <em>AMERICANA</em>', cat:'Rellena', short:'Americana'
+      },
+      {
+        id:'rel-argentina', name:'Rellena Argentina', price:23900, img:'assets/rellena-argentina.png',
+        desc:'Queso mozzarella, tocineta ahumada, chorizo ahumado, chimichurri y salsa de la casa.',
+        ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Chorizo ahumado','Chimichurri','Salsa de la casa'],
+        badge:'Chorizo ahumado'
+      },
+      {
+        id:'rel-italiana', name:'Rellena Italiana', price:23900, img:'assets/rellena-italiana.png',
+        desc:'Queso mozzarella, tocineta ahumada, finas hierbas, tomate asado, salsa napolitana y salsa de la casa.',
+        ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Finas hierbas','Tomate asado','Salsa napolitana','Salsa de la casa'],
+        badge:'Napolitana'
+      },
+      {
+        id:'rel-colombiana', name:'Rellena Colombiana', price:23900, img:'assets/rellena-colombiana.png',
+        desc:'Queso cheddar, tocineta ahumada, hogao típico, plátano maduro y salsa de la casa.',
+        ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Hogao típico','Plátano maduro','Salsa de la casa'],
+        badge:'Hogao y plátano'
+      },
+      {
+        id:'rel-mexicana', name:'Rellena Mexicana', price:23900, img:'assets/rellena-mexicana.png',
+        desc:'Queso cheddar, tocineta ahumada, chile con carne, jalapeños, guacamole, nachos y salsa de la casa.',
+        ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Chile con carne','Jalapeños','Guacamole','Nachos','Salsa de la casa'],
+        badge:'Con guacamole'
+      }
+    ],
+    retro: [
+      {
+        id:'papas-retro', name:'Papas Retro', price:23900, img:'assets/papas-retro.png',
+        desc:'Papas con salchicha, tocineta picada, carne de hamburguesa, queso mozzarella, queso crema, mermelada de tocineta y salsa de la casa.',
+        ingredients:['Papas a la francesa','Salchicha','Tocineta picada','Carne de hamburguesa','Queso mozzarella','Queso crema','Mermelada de tocineta','Salsa de la casa'],
+        badge:'Para compartir', hero:true, theme:'papas', big:'PAPAS', title:'PAPAS <em>RETRO</em>', cat:'Menú Retro', short:'Papas Retro'
+      },
+      {
+        id:'chuzo-retro', name:'Chuzo Retro', price:24900, img:'assets/chuzo-retro.jpg', photo:true,
+        desc:'Chuzo de pollo con tocineta, porción de papas y arepa con queso mozzarella.',
+        ingredients:['Chuzo de pollo','Tocineta','Porción de papas','Arepa con queso mozzarella'],
+        badge:'Chuzo + arepa'
+      }
+    ],
+    sodas: [
+      { id:'soda-cherry', name:'Cherry Cola', price:6000 },
+      { id:'soda-mango', name:'Mango Biche', price:6000 },
+      { id:'soda-cereza', name:'Cereza', price:6000 }
+    ],
+    gaseosas: [
+      { id:'gas-coca237', name:'Coca-Cola 237 ml', price:4500 },
+      { id:'gas-coca350', name:'Coca-Cola 350 ml', price:5500 },
+      { id:'gas-zero', name:'Coca-Cola Zero', price:4500 },
+      { id:'gas-quatro237', name:'Quatro 237 ml', price:4500 },
+      { id:'gas-premio237', name:'Premio 237 ml', price:4500 },
+      { id:'gas-fuze400', name:'Fuze Tea Negro 400 ml', price:5500 },
+      { id:'gas-quatro400', name:'Quatro 400 ml', price:5500 },
+      { id:'gas-delvalle400', name:'Del Valle Naranja 400 ml', price:5500 },
+      { id:'gas-soda237', name:'Soda sin sabor 237 ml', price:5000 },
+      { id:'gas-agua600', name:'Agua 600 ml', price:5000 }
+    ]
+  };
+
+  const ALL = {};
+  ['smash','rellenas','retro'].forEach(cat=>{
+    MENU[cat].forEach(it=>{ it.obs = true; it.cat = cat; ALL[it.id] = it; });
+  });
+  ['sodas','gaseosas'].forEach(cat=>{
+    MENU[cat].forEach(it=>{ it.obs = false; it.cat = cat; ALL[it.id] = it; });
+  });
+  const HERO = [...MENU.smash, ...MENU.rellenas, ...MENU.retro].filter(it=>it.hero);
+  HERO.forEach((it,i)=>{ it.heroIndex = i; });
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const money = n => '$' + Number(n).toLocaleString('es-CO');
+  const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const state = { product:0, cart:{}, notes:{}, rating:0 };
+  const heroEl = $('#hero'), stage = $('#heroStage'), ringScene = $('#ringScene');
+  const carousel = $('#dishCarousel'), beltDock = $('#beltDock');
+  const ghostA = $('#ghostA'), ghostB = $('#ghostB'), ghostC = $('#ghostC');
+  const ghostBtns = $$('.ghost-dish');
+  const slides = [];
+
+  // ===== Utilidades carrito =====
+  function getTotals(){
+    let count = 0, total = 0;
+    Object.keys(state.cart).forEach(id=>{
+      const q = state.cart[id];
+      if(!q || !ALL[id]) return;
+      count += q; total += q * ALL[id].price;
+    });
+    return { count, total };
+  }
+
+  function updateCartUI(bump){
+    const { count, total } = getTotals();
+    const bag = $('#bagCount');
+    bag.textContent = count;
+    if(bump){
+      bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump');
+    }
+    $('#cartBarInfo').textContent = count + ' producto' + (count === 1 ? '' : 's') + ' · ' + money(total);
+    $('#cartBar').classList.toggle('show', count > 0);
+    $('#cartTotal').textContent = money(total);
+  }
+
+  function addToCart(id){
+    if(!ALL[id]) return;
+    state.cart[id] = (state.cart[id] || 0) + 1;
+    updateCartUI(true);
+  }
+
+  let toastTimer;
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+  }
+
+  function pulseBtn(btn, text, ms){
+    if(!btn) return;
+    const orig = btn.dataset.orig || btn.textContent;
+    btn.dataset.orig = orig;
+    btn.textContent = text;
+    btn.classList.add('added');
+    setTimeout(()=>{ btn.textContent = orig; btn.classList.remove('added'); }, ms || 1300);
+  }
+
+  // ===== Portada cinematográfica =====
+  function buildHero(){
+    HERO.forEach((p, i)=>{
+      const slide = document.createElement('div');
+      slide.className = 'dish-slide' + (i === 0 ? ' active' : '');
+      slide.innerHTML = '<div class="dish-float"><img class="dish-img" src="' + p.img + '" alt="' + esc(p.name) + '" draggable="false"></div>';
+      carousel.appendChild(slide);
+      slides.push(slide);
+
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'belt-item' + (i === 0 ? ' active' : '');
+      item.setAttribute('aria-label', 'Ver ' + p.name);
+      item.innerHTML = '<img src="' + p.img + '" alt="" aria-hidden="true" draggable="false"><span class="belt-name">' + esc(p.short) + '</span>';
+      item.addEventListener('click', ()=>{
+        const cur = state.product;
+        if(i === cur) return;
+        setHero(i, i > cur ? 1 : -1, false);
+      });
+      beltDock.appendChild(item);
+    });
+    $('#slideTotal').textContent = '/ ' + String(HERO.length).padStart(2, '0');
+    setHero(0, 1, true);
+  }
+
+  function runSweep(){
+    if(reduceMotion) return;
+    const sweep = $('#themeSweep');
+    sweep.classList.remove('run'); void sweep.offsetWidth; sweep.classList.add('run');
+  }
+
+  function setHero(index, dir, init){
+    const total = HERO.length;
+    index = (index + total) % total;
+    const prev = state.product;
+    if(!init && index === prev) return;
+    const d = dir || (index > prev ? 1 : -1);
+    state.product = index;
+    const p = HERO[index];
+
+    slides.forEach((el, k)=>{
+      el.getAnimations().forEach(a=>a.cancel());
+      if(init){
+        el.classList.toggle('active', k === index);
+        return;
+      }
+      if(k === prev){
+        el.classList.remove('active');
+        if(!reduceMotion){
+          el.animate([
+            {opacity:1, transform:'translateX(0) translateY(0) scale(1) rotate(0deg)', filter:'blur(0)'},
+            {opacity:0, transform:'translateX(' + (-d*130) + 'px) translateY(8px) scale(.82) rotate(' + (-d*7) + 'deg)', filter:'blur(12px)'}
+          ], {duration:540, easing:'cubic-bezier(.45,0,.25,1)', fill:'both'});
+        }
+      } else if(k === index){
+        el.classList.add('active');
+        if(!reduceMotion){
+          el.animate([
+            {opacity:0, transform:'translateX(' + (d*150) + 'px) translateY(10px) scale(.76) rotate(' + (d*6) + 'deg)', filter:'blur(14px)'},
+            {opacity:1, transform:'translateX(0) translateY(0) scale(1) rotate(0deg)', filter:'blur(0)'}
+          ], {duration:760, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+        }
+      } else {
+        el.classList.remove('active');
+      }
+    });
+
+    heroEl.dataset.theme = p.theme;
+    $('#heroTitle').innerHTML = p.title;
+    $('#heroTag').textContent = p.cat;
+    $('#heroBadge').textContent = p.badge || p.cat;
+    $('#heroLead').textContent = p.desc;
+    $('#heroPrice').textContent = money(p.price);
+    $('#heroWord').textContent = p.big;
+    $('#stageCaption').textContent = p.name.toUpperCase() + ' · ' + money(p.price);
+    $('#slideNum').textContent = String(index + 1).padStart(2, '0');
+    $('#slideTotal').textContent = '/ ' + String(total).padStart(2, '0');
+
+    $('#panelTitle').textContent = p.name;
+    $('#panelCount').textContent = p.ingredients.length + ' ingredientes';
+    $('#ingList').innerHTML = p.ingredients.map(ing=>'<span class="ing-chip">' + esc(ing) + '</span>').join('');
+    $('#panelPrice').textContent = money(p.price);
+
+    $$('.belt-item').forEach((el, k)=>el.classList.toggle('active', k === index));
+    const next1 = (index + 1) % total, prev1 = (index + total - 1) % total, next2 = (index + 2) % total;
+    ghostA.src = HERO[next1].img;
+    ghostB.src = HERO[prev1].img;
+    if(ghostC) ghostC.src = HERO[next2].img;
+    const ghostTargets = [next1, prev1, next2];
+    ghostBtns.forEach((btn, k)=>{
+      btn.setAttribute('aria-label', 'Ver ' + HERO[ghostTargets[k]].name);
+    });
+
+    const word = $('#heroWord');
+    if(!init && !reduceMotion){
+      word.getAnimations().forEach(a=>a.cancel());
+      word.animate([
+        {opacity:0, transform:'translateX(' + (d*70) + 'px) translateY(24px) scale(.92)', filter:'blur(12px)'},
+        {opacity:1, transform:'translateX(0) translateY(0) scale(1)', filter:'blur(0)'}
+      ], {duration:880, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+    }
+    if(!init){
+      runSweep();
+      ringScene.classList.remove('pulse'); void ringScene.offsetWidth; ringScene.classList.add('pulse');
+    }
+  }
+
+  // ===== Carta / menú =====
+  function renderCards(containerId, items, artClass){
+    const box = $(containerId);
+    box.innerHTML = items.map(it=>{
+      const art = it.photo ? 'photo' : artClass;
+      return '<article class="menu-card">' +
+        '<div class="card-art ' + art + '"><img src="' + it.img + '" alt="' + esc(it.name) + '" loading="lazy" draggable="false"></div>' +
+        '<div class="card-body">' +
+          '<div class="card-top"><h3>' + esc(it.name) + '</h3><span class="card-price">' + money(it.price) + '</span></div>' +
+          (it.badge ? '<span class="card-badge">' + esc(it.badge) + '</span>' : '') +
+          '<p class="card-desc">' + esc(it.desc) + '</p>' +
+          '<button class="card-add add-btn" type="button" data-id="' + it.id + '">+ Añadir al pedido</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderDrinks(){
+    const groups = [
+      { key:'sodas', title:'Sodas', price:6000, img:'assets/sodas.png', alt:'Sodas Retro Bull' },
+      { key:'gaseosas', title:'Gaseosas', img:'assets/gaseosas.png', alt:'Gaseosas Retro Bull' }
+    ];
+    $('#bebidasWrap').innerHTML = groups.map(g=>{
+      const headPrice = g.price ? '<span>' + money(g.price) + '</span>' : '';
+      const rows = MENU[g.key].map(it=>
+        '<div class="drink-row">' +
+          '<span class="drink-name">' + esc(it.name) + '</span>' +
+          '<span class="drink-price">' + money(it.price) + '</span>' +
+          '<button class="drink-add add-btn" type="button" data-id="' + it.id + '" aria-label="Añadir ' + esc(it.name) + '">+</button>' +
+        '</div>'
+      ).join('');
+      return '<article class="drink-group">' +
+        '<div class="drink-visual"><img src="' + g.img + '" alt="' + esc(g.alt) + '" loading="lazy" draggable="false"></div>' +
+        '<div class="drink-list"><h3>' + g.title + headPrice + '</h3>' + rows + '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderMenu(){
+    renderCards('#smashGrid', MENU.smash, 'art-smash');
+    renderCards('#rellenasGrid', MENU.rellenas, 'art-rellena');
+    renderCards('#retroGrid', MENU.retro, 'art-retro');
+    renderDrinks();
+  }
+
+  // ===== Click en añadir (delegación global) =====
+  document.addEventListener('click', e=>{
+    const btn = e.target.closest('.add-btn');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    if(!ALL[id]) return;
+    addToCart(id);
+    toast('✓ ' + ALL[id].name + ' en tu pedido 🔥');
+    if(btn.classList.contains('card-add')){
+      pulseBtn(btn, '✓ Añadido', 1250);
+    } else if(btn.classList.contains('drink-add')){
+      pulseBtn(btn, '✓', 900);
+    }
+  });
+
+  // ===== Botones de la portada =====
+  function initHeroButtons(){
+    $('#heroAdd').addEventListener('click', ()=>{
+      const p = HERO[state.product];
+      addToCart(p.id);
+      toast('✓ ' + p.name + ' en tu pedido 🔥');
+      pulseBtn($('#heroAdd'), '✓ Añadido', 1250);
+    });
+    $('#panelAdd').addEventListener('click', ()=>{
+      const p = HERO[state.product];
+      addToCart(p.id);
+      toast('✓ ' + p.name + ' en tu pedido 🔥');
+      pulseBtn($('#panelAdd'), '✓ Añadido', 1250);
+    });
+    $('#prevBtn').addEventListener('click', ()=>setHero(state.product - 1, -1, false));
+    $('#nextBtn').addEventListener('click', ()=>setHero(state.product + 1, 1, false));
+    ghostBtns.forEach((btn, k)=>{
+      btn.addEventListener('click', ()=>{
+        const total = HERO.length, cur = state.product;
+        const off = k === 0 ? 1 : (k === 1 ? -1 : 2);
+        const target = (cur + off + total) % total;
+        setHero(target, off === -1 ? -1 : 1, false);
+      });
+    });
+
+    const hint = $('#stageHint');
+    if(hint && window.matchMedia('(pointer: coarse)').matches) hint.textContent = 'Desliza ↔ para cambiar de antojo';
+
+    let lastX = null, accumX = 0, lastSwitch = 0;
+    const SWITCH_THRESHOLD = 125, SWITCH_COOLDOWN = 420;
+
+    stage.addEventListener('pointermove', e=>{
+      const r = stage.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2));
+      stage.style.setProperty('--rx', nx.toFixed(3));
+      stage.style.setProperty('--ry', ny.toFixed(3));
+      if(e.pointerType && e.pointerType !== 'mouse') return;
+      if(e.target.closest && e.target.closest('.stage-controls, .belt-dock, .ghost-dishes')) { lastX = e.clientX; accumX = 0; return; }
+      if(lastX !== null) accumX += e.clientX - lastX;
+      lastX = e.clientX;
+      const now = performance.now();
+      if(Math.abs(accumX) >= SWITCH_THRESHOLD && now - lastSwitch > SWITCH_COOLDOWN){
+        const dir = accumX > 0 ? 1 : -1;
+        setHero(state.product + dir, dir, false);
+        accumX = 0; lastSwitch = now;
+      }
+    });
+    stage.addEventListener('pointerleave', ()=>{
+      lastX = null; accumX = 0;
+      stage.style.setProperty('--rx', '0');
+      stage.style.setProperty('--ry', '0');
+    });
+
+    let touchX = null, touchY = null;
+    stage.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'touch'){ touchX = e.clientX; touchY = e.clientY; }
+    });
+    stage.addEventListener('pointerup', e=>{
+      if(e.pointerType !== 'touch' || touchX === null) return;
+      const dx = e.clientX - touchX, dy = e.clientY - touchY;
+      touchX = touchY = null;
+      if(Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)){
+        const dir = dx < 0 ? 1 : -1;
+        setHero(state.product + dir, dir, false);
+      }
+    });
+    stage.addEventListener('pointercancel', ()=>{ touchX = touchY = null; });
+  }
+
+  // ===== Carrito / pedido =====
+  const overlay = $('#cartOverlay');
+  const panel = $('.cart-panel');
+
+  function renderCart(){
+    const ids = Object.keys(state.cart).filter(id=>state.cart[id] > 0 && ALL[id]);
+    const lines = $('#cartLines');
+    if(!ids.length){
+      lines.innerHTML = '<p class="cart-empty">Tu pedido está vacío. Elige un antojo de la carta y vuelve aquí. 🔥</p>';
+    } else {
+      lines.innerHTML = ids.map(id=>{
+        const it = ALL[id], q = state.cart[id];
+        const obsInput = it.obs
+          ? '<input class="obs" data-id="' + id + '" placeholder="Observación (ej. sin pepinillo, sin cebolla)" value="' + esc(state.notes[id] || '') + '">'
+          : '';
+        return '<div class="cart-item" data-id="' + id + '">' +
+          '<div class="cart-item-top">' +
+            '<span class="name">' + esc(it.name) + '</span>' +
+            '<span class="qty"><button type="button" data-act="minus" data-id="' + id + '" aria-label="Quitar uno">−</button><span>' + q + '</span><button type="button" data-act="plus" data-id="' + id + '" aria-label="Agregar uno">+</button></span>' +
+            '<b class="cart-line-total">' + money(q * it.price) + '</b>' +
+          '</div>' + obsInput +
+        '</div>';
+      }).join('');
+    }
+    const { total } = getTotals();
+    $('#cartTotal').textContent = money(total);
+    $('#sendOrder').disabled = !ids.length;
+    $('#cartBarInfo').textContent = getTotals().count + ' producto' + (getTotals().count === 1 ? '' : 's') + ' · ' + money(total);
+  }
+
+  function updateModeFields(){
+    const checked = document.querySelector('input[name="mode"]:checked');
+    const mode = checked ? checked.value : 'Mesa';
+    const map = { 'Mesa':'f-mesa', 'Para llevar':'f-llevar', 'Domicilio':'f-dom' };
+    ['f-mesa','f-llevar','f-dom'].forEach(id=>$('#' + id).classList.toggle('show', map[mode] === id));
+  }
+
+  function openCart(){
+    renderCart();
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+    updateModeFields();
+    updatePago();
+  }
+
+  function closeCart(){
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  function updatePago(){
+    const v = $('#pago').value;
+    $('#bankbox').style.display = v === 'Transferencia' ? 'block' : 'none';
+  }
+
+  function initCart(){
+    $('#headCart').addEventListener('click', openCart);
+    $('#cartBar').addEventListener('click', openCart);
+    $('#cartClose').addEventListener('click', closeCart);
+    overlay.addEventListener('click', e=>{ if(e.target === overlay) closeCart(); });
+    document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && overlay.classList.contains('show')) closeCart(); });
+
+    $$('input[name="mode"]').forEach(r=>r.addEventListener('change', updateModeFields));
+    $('#pago').addEventListener('change', updatePago);
+
+    $('#cartLines').addEventListener('click', e=>{
+      const b = e.target.closest('button[data-act]');
+      if(!b) return;
+      const id = b.dataset.id;
+      if(!state.cart[id]) return;
+      if(b.dataset.act === 'plus'){
+        state.cart[id]++;
+      } else {
+        state.cart[id]--;
+        if(state.cart[id] <= 0){ delete state.cart[id]; delete state.notes[id]; }
+      }
+      updateCartUI(true);
+      renderCart();
+    });
+
+    $('#cartLines').addEventListener('input', e=>{
+      if(e.target.classList.contains('obs')){
+        state.notes[e.target.dataset.id] = e.target.value;
+      }
+    });
+
+    $('#copyBank').addEventListener('click', ()=>{
+      const btn = $('#copyBank');
+      const done = ()=>{ btn.textContent = '✓ Llave copiada'; setTimeout(()=>{ btn.textContent = 'Copiar llave'; }, 1700); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText('3164657690').then(done).catch(()=>{ fallbackCopy('3164657690'); done(); });
+      } else {
+        fallbackCopy('3164657690'); done();
+      }
+    });
+
+    $('#sendOrder').addEventListener('click', ()=>{
+      const ids = Object.keys(state.cart).filter(id=>state.cart[id] > 0 && ALL[id]);
+      if(!ids.length){ toast('Agrega algo rico a tu pedido primero.'); return; }
+
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      let extra = '';
+      if(mode === 'Mesa'){
+        const mesa = $('#mesa').value.trim();
+        if(!mesa){ toast('Escribe el número de mesa.'); $('#mesa').focus(); return; }
+        extra = 'Mesa: ' + mesa;
+      } else if(mode === 'Para llevar'){
+        const nombre = $('#nombre').value.trim();
+        if(!nombre){ toast('Escribe tu nombre para el pedido.'); $('#nombre').focus(); return; }
+        extra = 'Para llevar · Nombre: ' + nombre;
+      } else {
+        const dir = $('#dir').value.trim(), tel = $('#tel').value.trim(), ref = $('#ref').value.trim();
+        if(!dir){ toast('Escribe la dirección y el barrio.'); $('#dir').focus(); return; }
+        if(!tel){ toast('Escribe tu teléfono / WhatsApp.'); $('#tel').focus(); return; }
+        extra = 'Domicilio: ' + dir + ' | Tel: ' + tel + (ref ? ' | Ref: ' + ref : '');
+      }
+      const contacto = $('#contacto').value.trim();
+      if(!contacto){ toast('Escribe tu nombre y teléfono de contacto.'); $('#contacto').focus(); return; }
+
+      let txt = '*NUEVO PEDIDO — RETRO BULL*\n' + mode + ' · ' + extra + '\n\n';
+      let total = 0;
+      ids.forEach(id=>{
+        const p = ALL[id], q = state.cart[id];
+        total += q * p.price;
+        const obs = (state.notes[id] || '').trim();
+        txt += '- ' + q + 'x ' + p.name + ' — ' + money(q * p.price) + (obs ? ' (Obs: ' + obs + ')' : '') + '\n';
+      });
+      txt += '\n*TOTAL: ' + money(total) + '*\nPago: ' + $('#pago').value + '\nContacto: ' + contacto + '\n\nConfirmo mi pedido y el pago.';
+
+      const url = 'https://wa.me/573126357425?text=' + encodeURIComponent(txt);
+      const win = window.open(url, '_blank');
+      const done = $('#done'), fb = $('#waFallback'), btn = $('#sendOrder');
+      fb.href = url; fb.classList.add('show');
+      done.textContent = 'Se abrió WhatsApp con tu pedido. Envíalo para confirmar. 🔥';
+      done.classList.add('show');
+      btn.disabled = true; btn.textContent = 'Pedido enviado ✓';
+
+      if(!win){
+        done.textContent = 'No se abrió WhatsApp automáticamente. Toca el enlace de abajo para enviar tu pedido.';
+        setTimeout(()=>{ btn.disabled = false; btn.textContent = 'Enviar pedido por WhatsApp'; }, 2600);
+        return;
+      }
+      setTimeout(()=>{
+        closeCart();
+        state.cart = {}; state.notes = {};
+        updateCartUI(true);
+        renderCart();
+        done.classList.remove('show'); fb.classList.remove('show');
+        btn.disabled = false; btn.textContent = 'Enviar pedido por WhatsApp';
+        $('#mesa').value = ''; $('#nombre').value = ''; $('#dir').value = ''; $('#tel').value = ''; $('#ref').value = ''; $('#contacto').value = '';
+      }, 3200);
+    });
+  }
+
+  function fallbackCopy(text){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+    }catch(err){}
+  }
+
+  // ===== Calificación =====
+  function initRating(){
+    $('#stars').addEventListener('click', e=>{
+      const b = e.target.closest('button[data-star]');
+      if(!b) return;
+      state.rating = Number(b.dataset.star);
+      $$('#stars button').forEach(x=>x.classList.toggle('on', Number(x.dataset.star) <= state.rating));
+    });
+    $('#sendRate').addEventListener('click', ()=>{
+      if(!state.rating){ toast('Elige de 1 a 5 estrellas, por favor.'); return; }
+      const comment = $('#rateComment').value.trim() || 'Sin comentario';
+      const txt = '*CALIFICACIÓN DEL SERVICIO — RETRO BULL*\n' + state.rating + '/5 estrellas\n' + comment + '\n\nFecha: ' + new Date().toLocaleString('es-CO');
+      window.open('https://wa.me/573173206279?text=' + encodeURIComponent(txt), '_blank');
+      $('#rateDone').classList.add('show');
+      toast('¡Gracias por tu opinión! 💛');
+    });
+  }
+
+  // ===== Flecha para subir al principio =====
+  function initToTop(){
+    const btn = $('#toTop');
+    if(!btn) return;
+    const onScroll = ()=>btn.classList.toggle('show', window.scrollY > 420);
+    window.addEventListener('scroll', onScroll, {passive:true});
+    btn.addEventListener('click', ()=>window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'}));
+    onScroll();
+  }
+
+  // ===== Inicio =====
+  function init(){
+    buildHero();
+    renderMenu();
+    initHeroButtons();
+    initCart();
+    initRating();
+    initToTop();
+    updateCartUI(false);
+    renderCart();
+    updateModeFields();
+    updatePago();
+    $('#year').textContent = new Date().getFullYear();
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
