@@ -139,6 +139,20 @@ img{max-width:100%}
 .ring-aura{position:absolute;left:50%;top:50%;width:78%;height:76%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(255,180,70,.92) 0%,rgba(255,100,25,.5) 40%,rgba(255,100,25,0) 72%);filter:blur(16px);opacity:.85;animation:auraBreath 4.6s ease-in-out infinite}
 @keyframes auraBreath{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}}
 
+.swipe-hint{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:10px;max-width:calc(100% - 22px);padding:10px 18px 10px 14px;border-radius:999px;border:1px solid rgba(255,220,150,.85);background:linear-gradient(90deg,rgba(18,9,5,.94),rgba(52,24,10,.92));color:#fff7e7;font-family:var(--body);font-size:13px;font-weight:800;letter-spacing:.075em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 0 rgba(255,194,74,.45);animation:hintPulse 2.4s ease-in-out infinite;overflow:hidden;isolation:isolate;line-height:1.1}
+.swipe-hint .swipe-text{position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.swipe-hint .swipe-touch{display:none}
+.swipe-hint.touch .swipe-desktop{display:none}
+.swipe-hint.touch .swipe-touch{display:inline}
+.swipe-hint b{color:var(--gold);font-weight:900}
+.swipe-hint::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(110deg,transparent 25%,rgba(255,214,130,.4) 48%,transparent 70%);transform:translateX(-120%);animation:hintShine 2.8s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+.swipe-hint:hover{border-color:#fff1c9;filter:brightness(1.08)}
+.swipe-hint:active{transform:translateX(-50%) scale(.97)}
+.swipe-ico{position:relative;z-index:2;width:40px;height:20px;flex:0 0 auto;color:var(--gold);filter:drop-shadow(0 0 7px rgba(255,194,74,.65));animation:swipeMove 1.7s ease-in-out infinite}
+.swipe-ico svg{width:100%;height:100%;display:block}
+@keyframes swipeMove{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@keyframes hintPulse{0%,100%{box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 0 0 rgba(255,194,74,.45)}50%{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 9px rgba(255,194,74,0)}}
+@keyframes hintShine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(130%)}}
 .dish-carousel{position:absolute;inset:42px 0 126px;display:grid;place-items:center;z-index:3;perspective:1200px}
 .dish-slide{grid-area:1/1;width:100%;height:100%;display:grid;place-items:center;opacity:0;transform:translateX(120px) translateY(12px) scale(.82) rotate(4deg);filter:blur(12px);pointer-events:none;will-change:opacity,transform,filter}
 .dish-slide.active{opacity:1;transform:none;filter:blur(0);pointer-events:auto}
@@ -420,6 +434,10 @@ img{max-width:100%}
   .stage-top{top:14px;left:15px;right:15px;font-size:8px;letter-spacing:.16em}
   .stage-top .stage-brand{display:none}
   .stage-controls{display:none}
+  .swipe-hint{top:38px;font-size:11px;padding:9px 13px 9px 11px;gap:8px;max-width:calc(100% - 18px);letter-spacing:.055em}
+  .swipe-hint .swipe-desktop{display:none}
+  .swipe-hint .swipe-touch{display:inline}
+  .swipe-ico{width:32px;height:16px}
   .belt-dock{bottom:36px;gap:3px;padding:5px;max-width:calc(100% - 14px)}
   .belt-item{min-width:40px;padding:4px 5px 3px;font-size:7.2px}
   .belt-item img{width:36px;height:23px}
@@ -427,8 +445,7 @@ img{max-width:100%}
   .country-chip{font-size:8px;padding:4px 8px 4px 4px;gap:6px}
   .country-chip img{width:21px;height:14px}
   .belt-item:not(.active) .belt-name{display:none}
-  .stage-foot{left:14px;right:14px;bottom:12px;font-size:7.5px;letter-spacing:.12em;justify-content:center;text-align:center}
-  .stage-foot span:first-child{display:none}
+  .stage-foot{display:none}
   .dish-panel{border-radius:22px;padding:15px 13px 12px}
   .panel-title{font-size:23px}
   .drinks-section{padding-top:44px}
@@ -461,7 +478,7 @@ img{max-width:100%}
   .toast{top:72px;bottom:auto}
 }
 @media (prefers-reduced-motion:reduce){
-  .orb,.grill-smoke,.floaties i,.ing,.dish-float,.ring-aura,.ticker-track,.belt-dock,.stars button{animation:none!important}
+  .orb,.grill-smoke,.floaties i,.ing,.dish-float,.ring-aura,.ticker-track,.belt-dock,.stars button,.swipe-hint,.swipe-hint::before,.swipe-ico{animation:none!important}
   .stage-ring{transition:none}
   html{scroll-behavior:auto}
 }

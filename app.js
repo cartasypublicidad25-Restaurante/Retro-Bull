@@ -5,19 +5,19 @@
   const MENU = {
     smash: [
       {
-        id:'clasica', name:'Smash Clásica', price:22900, img:'assets/clasica.png',
+        id:'clasica', name:'Smash Clásica', price:22900, img:'assets/clasica.webp',
         desc:'Carne en smash, queso cheddar, tocineta, mermelada de tocineta, pepinillos y salsa de la casa.',
         ingredients:['Carne en smash','Queso cheddar','Tocineta','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
         badge:'La original', hero:true, theme:'clasica', big:'CLÁSICA', title:'SMASH <em>CLÁSICA</em>', cat:'Smash Burger', short:'Clásica'
       },
       {
-        id:'super', name:'Super Smash', price:25900, img:'assets/super.png',
+        id:'super', name:'Super Smash', price:25900, img:'assets/super.webp',
         desc:'Doble carne en smash, doble queso cheddar, doble tocineta, mermelada de tocineta, pepinillos y salsa de la casa.',
         ingredients:['Doble carne en smash','Doble queso cheddar','Doble tocineta','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
         badge:'Doble carne', hero:true, theme:'super', big:'SUPER', title:'SUPER <em>SMASH</em>', cat:'Smash Burger', short:'Super'
       },
       {
-        id:'oklahoma', name:'Oklahoma', price:23900, img:'assets/oklahoma.png',
+        id:'oklahoma', name:'Oklahoma', price:23900, img:'assets/oklahoma.webp',
         desc:'Carne en smash, queso cheddar, tocineta, cebolla, mermelada de tocineta, pepinillos y salsa de la casa.',
         ingredients:['Carne en smash','Queso cheddar','Tocineta','Cebolla','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
         badge:'Con cebolla', hero:true, theme:'oklahoma', big:'OKLAHOMA', title:'SMASH <em>OKLAHOMA</em>', cat:'Smash Burger', short:'Oklahoma'
@@ -25,31 +25,31 @@
     ],
     rellenas: [
       {
-        id:'rel-americana', name:'Rellena Americana', price:23900, img:'assets/rellena-americana.png',
+        id:'rel-americana', name:'Rellena Americana', price:23900, img:'assets/rellena-americana.webp',
         desc:'Queso cheddar, tocineta ahumada, mermelada de tocineta, queso crema, pepinillos y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Mermelada de tocineta','Queso crema','Pepinillos','Salsa de la casa'],
         badge:'Rellena de queso', hero:true, theme:'usa', big:'AMERICANA', title:'RELLENA <em>AMERICANA</em>', cat:'Rellena', short:'Americana', country:'Estados Unidos', flag:'assets/flag-usa.svg'
       },
       {
-        id:'rel-argentina', name:'Rellena Argentina', price:23900, img:'assets/rellena-argentina.png',
+        id:'rel-argentina', name:'Rellena Argentina', price:23900, img:'assets/rellena-argentina.webp',
         desc:'Queso mozzarella, tocineta ahumada, chorizo ahumado, chimichurri y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Chorizo ahumado','Chimichurri','Salsa de la casa'],
         badge:'Chorizo ahumado', hero:true, theme:'argentina', big:'ARGENTINA', title:'RELLENA <em>ARGENTINA</em>', cat:'Rellena', short:'Argentina', country:'Argentina', flag:'assets/flag-argentina.svg'
       },
       {
-        id:'rel-italiana', name:'Rellena Italiana', price:23900, img:'assets/rellena-italiana.png',
+        id:'rel-italiana', name:'Rellena Italiana', price:23900, img:'assets/rellena-italiana.webp',
         desc:'Queso mozzarella, tocineta ahumada, finas hierbas, tomate asado, salsa napolitana y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Finas hierbas','Tomate asado','Salsa napolitana','Salsa de la casa'],
         badge:'Napolitana', hero:true, theme:'italia', big:'ITALIANA', title:'RELLENA <em>ITALIANA</em>', cat:'Rellena', short:'Italiana', country:'Italia', flag:'assets/flag-italia.svg'
       },
       {
-        id:'rel-colombiana', name:'Rellena Colombiana', price:23900, img:'assets/rellena-colombiana.png',
+        id:'rel-colombiana', name:'Rellena Colombiana', price:23900, img:'assets/rellena-colombiana.webp',
         desc:'Queso cheddar, tocineta ahumada, hogao típico, plátano maduro y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Hogao típico','Plátano maduro','Salsa de la casa'],
         badge:'Hogao y plátano', hero:true, theme:'colombia', big:'COLOMBIANA', title:'RELLENA <em>COLOMBIANA</em>', cat:'Rellena', short:'Colombiana', country:'Colombia', flag:'assets/flag-colombia.svg'
       },
       {
-        id:'rel-mexicana', name:'Rellena Mexicana', price:23900, img:'assets/rellena-mexicana.png',
+        id:'rel-mexicana', name:'Rellena Mexicana', price:23900, img:'assets/rellena-mexicana.webp',
         desc:'Queso cheddar, tocineta ahumada, chile con carne, jalapeños, guacamole, nachos y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Chile con carne','Jalapeños','Guacamole','Nachos','Salsa de la casa'],
         badge:'Con guacamole', hero:true, theme:'mexico', big:'MEXICANA', title:'RELLENA <em>MEXICANA</em>', cat:'Rellena', short:'Mexicana', country:'México', flag:'assets/flag-mexico.svg'
@@ -57,13 +57,13 @@
     ],
     retro: [
       {
-        id:'papas-retro', name:'Papas Retro', price:23900, img:'assets/papas-retro.png',
+        id:'papas-retro', name:'Papas Retro', price:23900, img:'assets/papas-retro.webp',
         desc:'Papas con salchicha, tocineta picada, carne de hamburguesa, queso mozzarella, queso crema, mermelada de tocineta y salsa de la casa.',
         ingredients:['Papas a la francesa','Salchicha','Tocineta picada','Carne de hamburguesa','Queso mozzarella','Queso crema','Mermelada de tocineta','Salsa de la casa'],
         badge:'Para compartir', hero:true, theme:'papas', big:'PAPAS', title:'PAPAS <em>RETRO</em>', cat:'Menú Retro', short:'Papas'
       },
       {
-        id:'chuzo-retro', name:'Chuzo Retro', price:24900, img:'assets/chuzo-retro.jpg', photo:true,
+        id:'chuzo-retro', name:'Chuzo Retro', price:24900, img:'assets/chuzo.webp',
         desc:'Chuzo de pollo con tocineta, porción de papas y arepa con queso mozzarella.',
         ingredients:['Chuzo de pollo','Tocineta','Porción de papas','Arepa con queso mozzarella'],
         badge:'Chuzo + arepa', hero:true, theme:'chuzo', big:'CHUZO', title:'CHUZO <em>RETRO</em>', cat:'Menú Retro', short:'Chuzo'
@@ -307,8 +307,8 @@
 
   function renderDrinks(){
     const groups = [
-      { key:'sodas', title:'Sodas', price:6000, img:'assets/sodas.png', alt:'Sodas Retro Bull' },
-      { key:'gaseosas', title:'Gaseosas', img:'assets/gaseosas.png', alt:'Gaseosas Retro Bull' }
+      { key:'sodas', title:'Sodas', price:6000, img:'assets/sodas.webp', alt:'Sodas Retro Bull' },
+      { key:'gaseosas', title:'Gaseosas', img:'assets/gaseosas.webp', alt:'Gaseosas Retro Bull' }
     ];
     $('#bebidasWrap').innerHTML = groups.map(g=>{
       const headPrice = g.price ? '<span>' + money(g.price) + '</span>' : '';
@@ -395,7 +395,10 @@
     }
 
     const hint = $('#stageHint');
-    if(hint && window.matchMedia('(pointer: coarse)').matches) hint.textContent = 'Desliza ↔ para cambiar de antojo';
+    if(hint){
+      if(window.matchMedia('(pointer: coarse)').matches) hint.classList.add('touch');
+      hint.addEventListener('click', ()=>setHero(state.product + 1, 1, false));
+    }
 
     let lastX = null, accumX = 0, lastSwitch = 0;
     const SWITCH_THRESHOLD = 125, SWITCH_COOLDOWN = 420;
@@ -407,7 +410,7 @@
       stage.style.setProperty('--rx', nx.toFixed(3));
       stage.style.setProperty('--ry', ny.toFixed(3));
       if(e.pointerType && e.pointerType !== 'mouse') return;
-      if(e.target.closest && e.target.closest('.stage-controls, .belt-dock, .ghost-dishes')) { lastX = e.clientX; accumX = 0; return; }
+      if(e.target.closest && e.target.closest('.stage-controls, .belt-dock, .ghost-dishes, .swipe-hint')) { lastX = e.clientX; accumX = 0; return; }
       if(lastX !== null) accumX += e.clientX - lastX;
       lastX = e.clientX;
       const now = performance.now();
@@ -425,7 +428,7 @@
 
     let touchX = null, touchY = null;
     stage.addEventListener('pointerdown', e=>{
-      if(e.target.closest && e.target.closest('.belt-dock, .stage-controls, .ghost-dishes')) return;
+      if(e.target.closest && e.target.closest('.belt-dock, .stage-controls, .ghost-dishes, .swipe-hint')) return;
       if(e.pointerType === 'touch'){ touchX = e.clientX; touchY = e.clientY; }
     });
     stage.addEventListener('pointerup', e=>{
