@@ -69,6 +69,13 @@
         badge:'Chuzo + arepa', hero:true, theme:'chuzo', big:'CHUZO', title:'CHUZO <em>RETRO</em>', cat:'Menú Retro', short:'Chuzo'
       }
     ],
+    extras: [
+      {
+        id:'porcion-papas', name:'Porción de papas', price:5000, img:'assets/porcion-papas.webp',
+        desc:'Papas a la francesa doraditas y crujientes. Agrégalas a tu hamburguesa y arma el combo con tu bebida favorita.',
+        ingredients:['Papas a la francesa'], badge:'Para agrandar tu pedido', hero:false, theme:'papas', big:'PAPAS', title:'PORCIÓN DE <em>PAPAS</em>', cat:'Para agrandar', short:'Porción de papas'
+      }
+    ],
     sodas: [
       { id:'soda-cherry', name:'Cherry Cola', price:6000 },
       { id:'soda-mango', name:'Mango Biche', price:6000 },
@@ -92,7 +99,7 @@
   ['smash','rellenas','retro'].forEach(cat=>{
     MENU[cat].forEach(it=>{ it.obs = true; it.cat = cat; ALL[it.id] = it; });
   });
-  ['sodas','gaseosas'].forEach(cat=>{
+  ['sodas','gaseosas','extras'].forEach(cat=>{
     MENU[cat].forEach(it=>{ it.obs = false; it.cat = cat; ALL[it.id] = it; });
   });
   const HERO = [...MENU.smash, ...MENU.rellenas, ...MENU.retro].filter(it=>it.hero);
@@ -344,7 +351,24 @@
     }).join('');
   }
 
+  function renderExtras(){
+    const box = $('#extrasWrap');
+    if(!box) return;
+    const it = ALL['porcion-papas'];
+    if(!it) return;
+    box.innerHTML = '<article class="extra-card">' +
+      '<div class="extra-art"><img src="' + it.img + '" alt="' + esc(it.name) + ' a la francesa" loading="lazy" draggable="false"></div>' +
+      '<div class="extra-body">' +
+        '<span class="card-badge">' + esc(it.badge) + '</span>' +
+        '<div class="extra-top"><h3>' + esc(it.name) + '</h3><span class="extra-price">' + money(it.price) + '</span></div>' +
+        '<p>' + esc(it.desc) + '</p>' +
+        '<button class="card-add add-btn" type="button" data-id="' + it.id + '">+ Añadir porción de papas</button>' +
+      '</div>' +
+    '</article>';
+  }
+
   function renderMenu(){
+    renderExtras();
     renderDrinks();
   }
 
@@ -470,10 +494,11 @@
   function renderCart(){
     const ids = Object.keys(state.cart).filter(id=>state.cart[id] > 0 && ALL[id]);
     const lines = $('#cartLines');
+    let html = '';
     if(!ids.length){
-      lines.innerHTML = '<p class="cart-empty">Tu pedido está vacío. Elige un antojo de la carta y vuelve aquí. 🔥</p>';
+      html = '<p class="cart-empty">Tu pedido está vacío. Elige un antojo de la carta y vuelve aquí. 🔥</p>';
     } else {
-      lines.innerHTML = ids.map(id=>{
+      html = ids.map(id=>{
         const it = ALL[id], q = state.cart[id];
         const obsInput = it.obs
           ? '<input class="obs" data-id="' + id + '" placeholder="Observación (ej. sin pepinillo, sin cebolla)" value="' + esc(state.notes[id] || '') + '">'
@@ -486,7 +511,18 @@
           '</div>' + obsInput +
         '</div>';
       }).join('');
+
+      const hasBurger = ids.some(id => ['clasica','super','oklahoma'].includes(id) || id.startsWith('rel-'));
+      if(hasBurger && !state.cart['porcion-papas']){
+        const papas = ALL['porcion-papas'];
+        html += '<div class="upsell">' +
+          '<span>🍟 ¿Agrandamos tu pedido? Súmale una <b>porción de papas</b> a tu hamburguesa.</span>' +
+          '<b>' + money(papas.price) + '</b>' +
+          '<button type="button" data-act="add" data-id="porcion-papas">+ Agregar</button>' +
+        '</div>';
+      }
     }
+    lines.innerHTML = html;
     const { total } = getTotals();
     $('#cartTotal').textContent = money(total);
     $('#sendOrder').disabled = !ids.length;
@@ -534,6 +570,13 @@
       const b = e.target.closest('button[data-act]');
       if(!b) return;
       const id = b.dataset.id;
+      if(!ALL[id]) return;
+      if(b.dataset.act === 'add'){
+        addToCart(id);
+        renderCart();
+        toast('✓ ' + ALL[id].name + ' agregada 🔥');
+        return;
+      }
       if(!state.cart[id]) return;
       if(b.dataset.act === 'plus'){
         state.cart[id]++;

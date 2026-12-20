@@ -262,6 +262,28 @@ img{max-width:100%}
 #rellenasGrid .card-desc{font-size:11.3px}
 #retroGrid .card-art{height:275px}
 
+/* Para agrandar el pedido: porción de papas */
+.extras-section{background:radial-gradient(ellipse at 18% 18%,rgba(255,194,74,.09),transparent 46%),#0d0b0a;border-top:1px solid rgba(255,194,74,.08)}
+.extras-wrap{max-width:960px}
+.extra-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:linear-gradient(180deg,#19120e,#0e0907);border:1px solid rgba(255,194,74,.22);border-radius:24px;overflow:hidden;box-shadow:0 26px 50px -32px rgba(0,0,0,.9)}
+.extra-art{position:relative;min-height:300px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#d3922c 0%,#7c4a14 48%,#2b1907 100%)}
+.extra-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;filter:saturate(1.04) contrast(1.03);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.extra-card:hover .extra-art img{transform:scale(1.04)}
+.extra-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,rgba(13,9,7,.55) 100%);pointer-events:none}
+.extra-body{padding:clamp(22px,3.2vw,38px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+.extra-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%}
+.extra-top h3{font-family:var(--head);font-size:clamp(30px,3.4vw,46px);line-height:.95;letter-spacing:.04em;text-transform:uppercase;color:var(--cream);font-weight:400}
+.extra-price{font-family:var(--display);font-size:clamp(30px,3.4vw,46px);line-height:1;letter-spacing:.02em;color:var(--gold);white-space:nowrap}
+.extra-body p{font-size:13.5px;line-height:1.6;color:#d9c9b6;max-width:44ch}
+.extra-body .card-add{width:auto;min-width:240px;margin-top:8px;padding:13px 22px;font-size:10px}
+@media (max-width:760px){
+  .extra-card{grid-template-columns:1fr}
+  .extra-art{min-height:0;height:210px}
+  .extra-art::after{background:linear-gradient(180deg,transparent 55%,rgba(13,9,7,.55) 100%)}
+  .extra-body{padding:20px 18px 22px}
+  .extra-body .card-add{width:100%;min-width:0}
+}
+
 /* Bebidas */
 .drinks-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .drink-group{background:linear-gradient(180deg,#19120e,#0e0907);border:1px solid rgba(255,194,74,.16);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
@@ -331,6 +353,12 @@ img{max-width:100%}
 .qty button:hover{background:var(--gold);color:#1c0d05}
 .qty span{min-width:16px;text-align:center;font-size:13px;font-weight:700}
 .cart-line-total{min-width:84px;text-align:right;font-family:var(--display);font-size:17px;color:var(--gold);letter-spacing:.02em;font-weight:400}
+.upsell{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 14px;border:1px dashed rgba(255,194,74,.5);border-radius:14px;background:rgba(255,194,74,.08)}
+.upsell span{flex:1 1 190px;font-size:12px;line-height:1.45;color:var(--cream)}
+.upsell span b{color:var(--gold);font-weight:800}
+.upsell > b{font-family:var(--display);font-size:21px;font-weight:400;color:var(--gold);letter-spacing:.02em;white-space:nowrap}
+.upsell button{flex:0 0 auto;border:0;background:var(--gold);color:#1c0d05;border-radius:999px;padding:10px 14px;font-family:var(--body);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;cursor:pointer;transition:.2s}
+.upsell button:hover{background:#ffd77a;transform:translateY(-1px)}
 .obs{width:100%;margin-top:8px;background:#0a0705;border:1px solid rgba(255,244,220,.14);border-radius:9px;color:var(--cream);padding:8px 10px;font-family:var(--body);font-size:12px}
 .obs:focus{outline:none;border-color:rgba(255,194,74,.6)}
 .obs::placeholder{color:#8d7a68}
