@@ -25,31 +25,31 @@
     ],
     rellenas: [
       {
-        id:'rel-americana', name:'Rellena Americana', price:23900, img:'assets/rellena-americana.webp',
+        id:'rel-americana', name:'Rellena Americana', price:23900, img:'assets/rellena-americana.webp?v=3',
         desc:'Queso cheddar, tocineta ahumada, mermelada de tocineta, queso crema, pepinillos y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Mermelada de tocineta','Queso crema','Pepinillos','Salsa de la casa'],
         badge:'Rellena de queso', hero:true, theme:'usa', big:'AMERICANA', title:'RELLENA <em>AMERICANA</em>', cat:'Rellena', short:'Americana', country:'Estados Unidos', flag:'assets/flag-usa.svg'
       },
       {
-        id:'rel-argentina', name:'Rellena Argentina', price:23900, img:'assets/rellena-argentina.webp',
+        id:'rel-argentina', name:'Rellena Argentina', price:23900, img:'assets/rellena-argentina.webp?v=3',
         desc:'Queso mozzarella, tocineta ahumada, chorizo ahumado, chimichurri y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Chorizo ahumado','Chimichurri','Salsa de la casa'],
         badge:'Chorizo ahumado', hero:true, theme:'argentina', big:'ARGENTINA', title:'RELLENA <em>ARGENTINA</em>', cat:'Rellena', short:'Argentina', country:'Argentina', flag:'assets/flag-argentina.svg'
       },
       {
-        id:'rel-italiana', name:'Rellena Italiana', price:23900, img:'assets/rellena-italiana.webp',
+        id:'rel-italiana', name:'Rellena Italiana', price:23900, img:'assets/rellena-italiana.webp?v=3',
         desc:'Queso mozzarella, tocineta ahumada, finas hierbas, tomate asado, salsa napolitana y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Finas hierbas','Tomate asado','Salsa napolitana','Salsa de la casa'],
         badge:'Napolitana', hero:true, theme:'italia', big:'ITALIANA', title:'RELLENA <em>ITALIANA</em>', cat:'Rellena', short:'Italiana', country:'Italia', flag:'assets/flag-italia.svg'
       },
       {
-        id:'rel-colombiana', name:'Rellena Colombiana', price:23900, img:'assets/rellena-colombiana.webp',
+        id:'rel-colombiana', name:'Rellena Colombiana', price:23900, img:'assets/rellena-colombiana.webp?v=3',
         desc:'Queso cheddar, tocineta ahumada, hogao típico, plátano maduro y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Hogao típico','Plátano maduro','Salsa de la casa'],
         badge:'Hogao y plátano', hero:true, theme:'colombia', big:'COLOMBIANA', title:'RELLENA <em>COLOMBIANA</em>', cat:'Rellena', short:'Colombiana', country:'Colombia', flag:'assets/flag-colombia.svg'
       },
       {
-        id:'rel-mexicana', name:'Rellena Mexicana', price:23900, img:'assets/rellena-mexicana.webp',
+        id:'rel-mexicana', name:'Rellena Mexicana', price:23900, img:'assets/rellena-mexicana.webp?v=3',
         desc:'Queso cheddar, tocineta ahumada, chile con carne, jalapeños, guacamole, nachos y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Chile con carne','Jalapeños','Guacamole','Nachos','Salsa de la casa'],
         badge:'Con guacamole', hero:true, theme:'mexico', big:'MEXICANA', title:'RELLENA <em>MEXICANA</em>', cat:'Rellena', short:'Mexicana', country:'México', flag:'assets/flag-mexico.svg'
