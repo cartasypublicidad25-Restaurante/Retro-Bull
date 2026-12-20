@@ -111,6 +111,7 @@
   const ghostBtns = $$('.ghost-dish');
   const heroCountry = $('#heroCountry'), heroFlagImg = $('#heroFlagImg'), heroCountryName = $('#heroCountryName');
   const panelFlag = $('#panelFlag'), panelFlagImg = $('#panelFlagImg'), stageFlag = $('#stageFlag');
+  const stageDishName = $('#stageDishName'), stageDishText = $('#stageDishText'), stageDishFlag = $('#stageDishFlag');
   const slides = [];
 
   // ===== Utilidades carrito =====
@@ -234,7 +235,22 @@
     if ($('#heroLead')) $('#heroLead').textContent = p.desc;
     if ($('#heroPrice')) $('#heroPrice').textContent = money(p.price);
     $('#heroWord').textContent = p.big;
-    $('#stageCaption').textContent = p.name.toUpperCase() + ' · ' + money(p.price);
+    $('#stageCaption').textContent = 'Precio de carta · ' + money(p.price);
+    if(stageDishText) stageDishText.textContent = p.name.toUpperCase();
+    if(stageDishFlag){
+      if(p.country && p.flag){
+        stageDishFlag.src = p.flag; stageDishFlag.alt = 'Bandera de ' + p.country; stageDishFlag.hidden = false;
+      } else {
+        stageDishFlag.hidden = true; stageDishFlag.removeAttribute('src'); stageDishFlag.alt = '';
+      }
+    }
+    if(stageDishName && !init && !reduceMotion){
+      stageDishName.getAnimations().forEach(a=>a.cancel());
+      stageDishName.animate([
+        {opacity:0, transform:'translateX(-50%) translateY(10px) scale(.94)'},
+        {opacity:1, transform:'translateX(-50%) translateY(0) scale(1)'}
+      ], {duration:520, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+    }
     $('#slideNum').textContent = String(index + 1).padStart(2, '0');
     $('#slideTotal').textContent = '/ ' + String(total).padStart(2, '0');
 
