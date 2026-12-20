@@ -370,6 +370,30 @@
       });
     });
 
+    // navegación de la cabecera: La carta / Rellenas / Retro
+    $$('.nav-links a[data-group]').forEach(link=>{
+      link.addEventListener('click', e=>{
+        e.preventDefault();
+        const group = link.dataset.group;
+        const ids = group === 'rellenas'
+          ? ['rel-americana','rel-argentina','rel-italiana','rel-colombiana','rel-mexicana']
+          : ['papas-retro','chuzo-retro'];
+        const curId = HERO[state.product] ? HERO[state.product].id : '';
+        const pos = ids.indexOf(curId);
+        const nextId = ids[(pos + 1 + ids.length) % ids.length] || ids[0];
+        const target = HERO.findIndex(x=>x.id === nextId);
+        if(target >= 0) setHero(target, 1, false);
+        heroEl.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'start'});
+      });
+    });
+    const navCarta = document.querySelector('.nav-links a[data-nav="carta"]');
+    if(navCarta){
+      navCarta.addEventListener('click', e=>{
+        e.preventDefault();
+        heroEl.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'start'});
+      });
+    }
+
     const hint = $('#stageHint');
     if(hint && window.matchMedia('(pointer: coarse)').matches) hint.textContent = 'Desliza ↔ para cambiar de antojo';
 
