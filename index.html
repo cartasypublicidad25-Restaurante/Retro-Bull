@@ -17,9 +17,7 @@
     <img src="assets/logo.png" alt="Retro Bull Burger & Grill">
   </a>
   <nav class="nav-links" aria-label="Navegación principal">
-    <a href="#carta">La carta</a>
-    <a href="#rellenas">Rellenas</a>
-    <a href="#retro">Retro</a>
+    <a href="#hero">Los antojos</a>
     <a href="#bebidas">Bebidas</a>
     <a href="#visitanos">Visítanos</a>
   </nav>
@@ -46,6 +44,7 @@
         <div class="tag-line">
           <span id="heroTag">Smash Burger</span>
           <span class="badge" id="heroBadge">La original</span>
+          <span class="country-chip" id="heroCountry" hidden><img id="heroFlagImg" alt=""><span id="heroCountryName"></span></span>
         </div>
         <p class="lead" id="heroLead">Carne en smash, queso cheddar, tocineta, mermelada de tocineta, pepinillos y salsa de la casa.</p>
         <div class="price-row">
@@ -55,13 +54,14 @@
         </div>
         <div class="cta-row">
           <button class="btn btn-gold" id="heroAdd" type="button">Añadir al pedido</button>
-          <a class="btn btn-ghost" href="#carta">Ver carta completa</a>
+          <a class="btn btn-ghost" href="#bebidas">Ver bebidas</a>
         </div>
         <p class="trust"><b>100% carne artesanal</b> · A la parrilla · <b>Pedidos por WhatsApp</b></p>
       </div>
 
       <div class="hero-visual">
         <div class="hero-stage" id="heroStage">
+          <img class="stage-flag" id="stageFlag" alt="" aria-hidden="true" draggable="false">
           <div class="stage-word-wrap" aria-hidden="true"><div class="stage-word" id="heroWord">CLÁSICA</div></div>
 
           <div class="floaties" aria-hidden="true">
@@ -179,7 +179,10 @@
             <span class="panel-kicker">En este plato</span>
             <span class="panel-count" id="panelCount">6 ingredientes</span>
           </div>
-          <strong class="panel-title" id="panelTitle">Smash Clásica</strong>
+          <div class="panel-title-row">
+            <strong class="panel-title" id="panelTitle">Smash Clásica</strong>
+            <span class="panel-flag" id="panelFlag"><img id="panelFlagImg" alt=""></span>
+          </div>
           <div class="ing-list" id="ingList"></div>
           <div class="panel-total"><span>Precio</span><strong id="panelPrice">$22.900</strong></div>
           <button class="panel-add" id="panelAdd" type="button">Añadir al pedido</button>
@@ -193,45 +196,14 @@
   <!-- ============ CINTA ============ -->
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span class="ticker-group">
-        <b>SMASH CLÁSICA</b><i>🔥</i><b>SUPER SMASH</b><i>🔥</i><b>OKLAHOMA</b><i>🔥</i><b>RELLENA AMERICANA</b><i>🔥</i><b>PAPAS RETRO</b><i>🔥</i><b>CHUZO RETRO</b><i>🔥</i><b>SODAS</b><i>🔥</i><b>GASEOSAS</b><i>🔥</i>
-      </span>
-      <span class="ticker-group">
-        <b>SMASH CLÁSICA</b><i>🔥</i><b>SUPER SMASH</b><i>🔥</i><b>OKLAHOMA</b><i>🔥</i><b>RELLENA AMERICANA</b><i>🔥</i><b>PAPAS RETRO</b><i>🔥</i><b>CHUZO RETRO</b><i>🔥</i><b>SODAS</b><i>🔥</i><b>GASEOSAS</b><i>🔥</i>
-      </span>
+      <span class="ticker-group"><b>SMASH CLÁSICA</b><i>🔥</i><b>SUPER SMASH</b><i>🔥</i><b>OKLAHOMA</b><i>🔥</i><b>RELLENA AMERICANA</b><i>🔥</i><b>ARGENTINA</b><i>🔥</i><b>ITALIANA</b><i>🔥</i><b>COLOMBIANA</b><i>🔥</i><b>MEXICANA</b><i>🔥</i><b>PAPAS RETRO</b><i>🔥</i><b>CHUZO RETRO</b><i>🔥</i><b>SODAS</b><i>🔥</i><b>GASEOSAS</b><i>🔥</i></span>
+      <span class="ticker-group"><b>SMASH CLÁSICA</b><i>🔥</i><b>SUPER SMASH</b><i>🔥</i><b>OKLAHOMA</b><i>🔥</i><b>RELLENA AMERICANA</b><i>🔥</i><b>ARGENTINA</b><i>🔥</i><b>ITALIANA</b><i>🔥</i><b>COLOMBIANA</b><i>🔥</i><b>MEXICANA</b><i>🔥</i><b>PAPAS RETRO</b><i>🔥</i><b>CHUZO RETRO</b><i>🔥</i><b>SODAS</b><i>🔥</i><b>GASEOSAS</b><i>🔥</i></span>
     </div>
   </div>
 
-  <!-- ============ CARTA COMPLETA ============ -->
+  <!-- ============ BEBIDAS ============ -->
   <div class="menu-wrap" id="carta">
-    <section class="menu-section" id="smash">
-      <div class="section-head">
-        <span class="kicker">Nuestra carta</span>
-        <h2>Smash <em>Burger</em></h2>
-        <p class="section-sub">Carne en smash a la plancha, pan brioche y el sabor que hace famosa a Retro Bull.</p>
-      </div>
-      <div class="menu-grid smash-grid" id="smashGrid"></div>
-    </section>
-
-    <section class="menu-section alt" id="rellenas">
-      <div class="section-head">
-        <span class="kicker">Nuestras especiales</span>
-        <h2>Las <em>rellenas</em></h2>
-        <p class="section-sub">Todas van con carne asada al carbón rellena de queso mozzarella. Elige tu favorita.</p>
-      </div>
-      <div class="menu-grid rellenas-grid" id="rellenasGrid"></div>
-    </section>
-
-    <section class="menu-section" id="retro">
-      <div class="section-head">
-        <span class="kicker">Menú Retro</span>
-        <h2>Para <em>compartir</em></h2>
-        <p class="section-sub">Papas Retro y Chuzo Retro: para los que quieren algo más que una hamburguesa.</p>
-      </div>
-      <div class="menu-grid retro-grid" id="retroGrid"></div>
-    </section>
-
-    <section class="menu-section alt" id="bebidas">
+    <section class="menu-section alt drinks-section" id="bebidas">
       <div class="section-head">
         <span class="kicker">Para acompañar</span>
         <h2>Bebidas <em>frías</em></h2>

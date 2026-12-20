@@ -20,7 +20,7 @@
         id:'oklahoma', name:'Oklahoma', price:23900, img:'assets/oklahoma.png',
         desc:'Carne en smash, queso cheddar, tocineta, cebolla, mermelada de tocineta, pepinillos y salsa de la casa.',
         ingredients:['Carne en smash','Queso cheddar','Tocineta','Cebolla','Mermelada de tocineta','Pepinillos','Salsa de la casa'],
-        badge:'Con cebolla'
+        badge:'Con cebolla', hero:true, theme:'oklahoma', big:'OKLAHOMA', title:'SMASH <em>OKLAHOMA</em>', cat:'Smash Burger', short:'Oklahoma'
       }
     ],
     rellenas: [
@@ -28,31 +28,31 @@
         id:'rel-americana', name:'Rellena Americana', price:23900, img:'assets/rellena-americana.png',
         desc:'Queso cheddar, tocineta ahumada, mermelada de tocineta, queso crema, pepinillos y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Mermelada de tocineta','Queso crema','Pepinillos','Salsa de la casa'],
-        badge:'Rellena de queso', hero:true, theme:'americana', big:'AMERICANA', title:'RELLENA <em>AMERICANA</em>', cat:'Rellena', short:'Americana'
+        badge:'Rellena de queso', hero:true, theme:'usa', big:'AMERICANA', title:'RELLENA <em>AMERICANA</em>', cat:'Rellena', short:'Americana', country:'Estados Unidos', flag:'assets/flag-usa.svg'
       },
       {
         id:'rel-argentina', name:'Rellena Argentina', price:23900, img:'assets/rellena-argentina.png',
         desc:'Queso mozzarella, tocineta ahumada, chorizo ahumado, chimichurri y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Chorizo ahumado','Chimichurri','Salsa de la casa'],
-        badge:'Chorizo ahumado'
+        badge:'Chorizo ahumado', hero:true, theme:'argentina', big:'ARGENTINA', title:'RELLENA <em>ARGENTINA</em>', cat:'Rellena', short:'Argentina', country:'Argentina', flag:'assets/flag-argentina.svg'
       },
       {
         id:'rel-italiana', name:'Rellena Italiana', price:23900, img:'assets/rellena-italiana.png',
         desc:'Queso mozzarella, tocineta ahumada, finas hierbas, tomate asado, salsa napolitana y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso mozzarella','Tocineta ahumada','Finas hierbas','Tomate asado','Salsa napolitana','Salsa de la casa'],
-        badge:'Napolitana'
+        badge:'Napolitana', hero:true, theme:'italia', big:'ITALIANA', title:'RELLENA <em>ITALIANA</em>', cat:'Rellena', short:'Italiana', country:'Italia', flag:'assets/flag-italia.svg'
       },
       {
         id:'rel-colombiana', name:'Rellena Colombiana', price:23900, img:'assets/rellena-colombiana.png',
         desc:'Queso cheddar, tocineta ahumada, hogao típico, plátano maduro y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Hogao típico','Plátano maduro','Salsa de la casa'],
-        badge:'Hogao y plátano'
+        badge:'Hogao y plátano', hero:true, theme:'colombia', big:'COLOMBIANA', title:'RELLENA <em>COLOMBIANA</em>', cat:'Rellena', short:'Colombiana', country:'Colombia', flag:'assets/flag-colombia.svg'
       },
       {
         id:'rel-mexicana', name:'Rellena Mexicana', price:23900, img:'assets/rellena-mexicana.png',
         desc:'Queso cheddar, tocineta ahumada, chile con carne, jalapeños, guacamole, nachos y salsa de la casa.',
         ingredients:['Carne asada al carbón rellena de queso mozzarella','Queso cheddar','Tocineta ahumada','Chile con carne','Jalapeños','Guacamole','Nachos','Salsa de la casa'],
-        badge:'Con guacamole'
+        badge:'Con guacamole', hero:true, theme:'mexico', big:'MEXICANA', title:'RELLENA <em>MEXICANA</em>', cat:'Rellena', short:'Mexicana', country:'México', flag:'assets/flag-mexico.svg'
       }
     ],
     retro: [
@@ -60,13 +60,13 @@
         id:'papas-retro', name:'Papas Retro', price:23900, img:'assets/papas-retro.png',
         desc:'Papas con salchicha, tocineta picada, carne de hamburguesa, queso mozzarella, queso crema, mermelada de tocineta y salsa de la casa.',
         ingredients:['Papas a la francesa','Salchicha','Tocineta picada','Carne de hamburguesa','Queso mozzarella','Queso crema','Mermelada de tocineta','Salsa de la casa'],
-        badge:'Para compartir', hero:true, theme:'papas', big:'PAPAS', title:'PAPAS <em>RETRO</em>', cat:'Menú Retro', short:'Papas Retro'
+        badge:'Para compartir', hero:true, theme:'papas', big:'PAPAS', title:'PAPAS <em>RETRO</em>', cat:'Menú Retro', short:'Papas'
       },
       {
         id:'chuzo-retro', name:'Chuzo Retro', price:24900, img:'assets/chuzo-retro.jpg', photo:true,
         desc:'Chuzo de pollo con tocineta, porción de papas y arepa con queso mozzarella.',
         ingredients:['Chuzo de pollo','Tocineta','Porción de papas','Arepa con queso mozzarella'],
-        badge:'Chuzo + arepa'
+        badge:'Chuzo + arepa', hero:true, theme:'chuzo', big:'CHUZO', title:'CHUZO <em>RETRO</em>', cat:'Menú Retro', short:'Chuzo'
       }
     ],
     sodas: [
@@ -109,6 +109,8 @@
   const carousel = $('#dishCarousel'), beltDock = $('#beltDock');
   const ghostA = $('#ghostA'), ghostB = $('#ghostB'), ghostC = $('#ghostC');
   const ghostBtns = $$('.ghost-dish');
+  const heroCountry = $('#heroCountry'), heroFlagImg = $('#heroFlagImg'), heroCountryName = $('#heroCountryName');
+  const panelFlag = $('#panelFlag'), panelFlagImg = $('#panelFlagImg'), stageFlag = $('#stageFlag');
   const slides = [];
 
   // ===== Utilidades carrito =====
@@ -162,7 +164,7 @@
   function buildHero(){
     HERO.forEach((p, i)=>{
       const slide = document.createElement('div');
-      slide.className = 'dish-slide' + (i === 0 ? ' active' : '');
+      slide.className = 'dish-slide' + (i === 0 ? ' active' : '') + (p.photo ? ' dish-photo' : '');
       slide.innerHTML = '<div class="dish-float"><img class="dish-img" src="' + p.img + '" alt="' + esc(p.name) + '" draggable="false"></div>';
       carousel.appendChild(slide);
       slides.push(slide);
@@ -241,6 +243,20 @@
     $('#ingList').innerHTML = p.ingredients.map(ing=>'<span class="ing-chip">' + esc(ing) + '</span>').join('');
     $('#panelPrice').textContent = money(p.price);
 
+    // bandera / país para las rellenas
+    if(p.country && p.flag){
+      heroCountry.hidden = false;
+      heroFlagImg.src = p.flag; heroFlagImg.alt = 'Bandera de ' + p.country;
+      heroCountryName.textContent = p.country;
+      panelFlag.classList.add('show');
+      panelFlagImg.src = p.flag; panelFlagImg.alt = 'Bandera de ' + p.country;
+      stageFlag.src = p.flag; stageFlag.alt = ''; stageFlag.classList.add('show');
+    } else {
+      heroCountry.hidden = true;
+      panelFlag.classList.remove('show');
+      stageFlag.classList.remove('show');
+    }
+
     $$('.belt-item').forEach((el, k)=>el.classList.toggle('active', k === index));
     const next1 = (index + 1) % total, prev1 = (index + total - 1) % total, next2 = (index + 2) % total;
     ghostA.src = HERO[next1].img;
@@ -249,6 +265,13 @@
     const ghostTargets = [next1, prev1, next2];
     ghostBtns.forEach((btn, k)=>{
       btn.setAttribute('aria-label', 'Ver ' + HERO[ghostTargets[k]].name);
+      btn.classList.toggle('photo', !!HERO[ghostTargets[k]].photo);
+    });
+    requestAnimationFrame(()=>{
+      const activeBtn = beltDock.querySelector('.belt-item.active');
+      if(!activeBtn) return;
+      const left = activeBtn.offsetLeft - (beltDock.clientWidth - activeBtn.offsetWidth) / 2;
+      beltDock.scrollTo({ left: Math.max(0, left), behavior: (init || reduceMotion) ? 'auto' : 'smooth' });
     });
 
     const word = $('#heroWord');
@@ -304,9 +327,6 @@
   }
 
   function renderMenu(){
-    renderCards('#smashGrid', MENU.smash, 'art-smash');
-    renderCards('#rellenasGrid', MENU.rellenas, 'art-rellena');
-    renderCards('#retroGrid', MENU.retro, 'art-retro');
     renderDrinks();
   }
 
@@ -381,6 +401,7 @@
 
     let touchX = null, touchY = null;
     stage.addEventListener('pointerdown', e=>{
+      if(e.target.closest && e.target.closest('.belt-dock, .stage-controls, .ghost-dishes')) return;
       if(e.pointerType === 'touch'){ touchX = e.clientX; touchY = e.clientY; }
     });
     stage.addEventListener('pointerup', e=>{
