@@ -626,6 +626,32 @@
     });
   }
 
+  // ===== Cinta de platos (movimiento por JS para que funcione igual en celular) =====
+  function initTicker(){
+    const track = document.querySelector('.ticker-track');
+    if(!track) return;
+    const group = track.querySelector('.ticker-group');
+    if(!group) return;
+    let x = 0, half = 0, last = performance.now();
+    const measure = ()=>{ half = group.getBoundingClientRect().width; };
+    measure();
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(measure).catch(()=>{});
+    window.addEventListener('resize', measure, {passive:true});
+    window.addEventListener('load', measure);
+    const speed = 70; // px por segundo
+    function frame(now){
+      const dt = Math.min((now - last) / 1000, .05);
+      last = now;
+      if(half > 0){
+        x -= speed * dt;
+        if(-x >= half) x += half;
+        track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   // ===== Flecha para subir al principio =====
   function initToTop(){
     const btn = $('#toTop');
@@ -644,6 +670,7 @@
     initCart();
     initRating();
     initToTop();
+    initTicker();
     updateCartUI(false);
     renderCart();
     updateModeFields();

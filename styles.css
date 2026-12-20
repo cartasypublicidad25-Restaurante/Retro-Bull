@@ -211,7 +211,7 @@ img{max-width:100%}
 
 /* ===== CINTA MARQUESINA ===== */
 .ticker{background:#0b0806;border-top:1px solid rgba(255,194,74,.22);border-bottom:1px solid rgba(255,194,74,.22);overflow:hidden;padding:12px 0}
-.ticker-track{display:flex;width:max-content;animation:tickerScroll 28s linear infinite;will-change:transform}
+.ticker-track{display:flex;width:max-content;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .ticker-group{display:flex;align-items:center;gap:26px;padding-right:26px;font-family:var(--head);font-size:24px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
 .ticker-group b{font-weight:400}
 .ticker-group i{font-style:normal;font-size:16px;filter:saturate(1.2)}
@@ -478,7 +478,7 @@ img{max-width:100%}
   .toast{top:72px;bottom:auto}
 }
 @media (prefers-reduced-motion:reduce){
-  .orb,.grill-smoke,.floaties i,.ing,.dish-float,.ring-aura,.ticker-track,.belt-dock,.stars button,.swipe-hint,.swipe-hint::before,.swipe-ico{animation:none!important}
+  .orb,.grill-smoke,.floaties i,.ing,.dish-float,.ring-aura,.belt-dock,.stars button,.swipe-hint,.swipe-hint::before,.swipe-ico{animation:none!important}
   .stage-ring{transition:none}
   html{scroll-behavior:auto}
 }
