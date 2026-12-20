@@ -228,11 +228,11 @@
     });
 
     heroEl.dataset.theme = p.theme;
-    $('#heroTitle').innerHTML = p.title;
-    $('#heroTag').textContent = p.cat;
-    $('#heroBadge').textContent = p.badge || p.cat;
-    $('#heroLead').textContent = p.desc;
-    $('#heroPrice').textContent = money(p.price);
+    if ($('#heroTitle')) $('#heroTitle').innerHTML = p.title;
+    if ($('#heroTag')) $('#heroTag').textContent = p.cat;
+    if ($('#heroBadge')) $('#heroBadge').textContent = p.badge || p.cat;
+    if ($('#heroLead')) $('#heroLead').textContent = p.desc;
+    if ($('#heroPrice')) $('#heroPrice').textContent = money(p.price);
     $('#heroWord').textContent = p.big;
     $('#stageCaption').textContent = p.name.toUpperCase() + ' · ' + money(p.price);
     $('#slideNum').textContent = String(index + 1).padStart(2, '0');
@@ -245,14 +245,16 @@
 
     // bandera / país para las rellenas
     if(p.country && p.flag){
-      heroCountry.hidden = false;
-      heroFlagImg.src = p.flag; heroFlagImg.alt = 'Bandera de ' + p.country;
-      heroCountryName.textContent = p.country;
+      if(heroCountry){
+        heroCountry.hidden = false;
+        heroFlagImg.src = p.flag; heroFlagImg.alt = 'Bandera de ' + p.country;
+        heroCountryName.textContent = p.country;
+      }
       panelFlag.classList.add('show');
       panelFlagImg.src = p.flag; panelFlagImg.alt = 'Bandera de ' + p.country;
       stageFlag.src = p.flag; stageFlag.alt = ''; stageFlag.classList.add('show');
     } else {
-      heroCountry.hidden = true;
+      if(heroCountry) heroCountry.hidden = true;
       panelFlag.classList.remove('show');
       stageFlag.classList.remove('show');
     }
@@ -347,12 +349,14 @@
 
   // ===== Botones de la portada =====
   function initHeroButtons(){
-    $('#heroAdd').addEventListener('click', ()=>{
-      const p = HERO[state.product];
-      addToCart(p.id);
-      toast('✓ ' + p.name + ' en tu pedido 🔥');
-      pulseBtn($('#heroAdd'), '✓ Añadido', 1250);
-    });
+    if($('#heroAdd')){
+      $('#heroAdd').addEventListener('click', ()=>{
+        const p = HERO[state.product];
+        addToCart(p.id);
+        toast('✓ ' + p.name + ' en tu pedido 🔥');
+        pulseBtn($('#heroAdd'), '✓ Añadido', 1250);
+      });
+    }
     $('#panelAdd').addEventListener('click', ()=>{
       const p = HERO[state.product];
       addToCart(p.id);
