@@ -95,23 +95,57 @@
     ]
   };
 
+  // Ficha rápida por plato (borrador: tiempos y maridajes para confirmar con el negocio antes de publicar).
+  const DISH_INFO = {
+    clasica:{ portion:'1 persona', time:'10–15 min', pair:'soda-cherry' },
+    super:{ portion:'1 persona', time:'10–15 min', pair:'gas-coca350' },
+    oklahoma:{ portion:'1 persona', time:'10–15 min', pair:'soda-mango' },
+    'rel-americana':{ portion:'1 persona', time:'15–20 min', pair:'gas-coca350' },
+    'rel-argentina':{ portion:'1 persona', time:'15–20 min', pair:'soda-cereza' },
+    'rel-italiana':{ portion:'1 persona', time:'15–20 min', pair:'gas-premio237' },
+    'rel-colombiana':{ portion:'1 persona', time:'15–20 min', pair:'soda-mango' },
+    'rel-mexicana':{ portion:'1 persona', time:'15–20 min', pair:'gas-agua600' },
+    'papas-retro':{ portion:'Para compartir', time:'15–20 min', pair:'gas-coca350' },
+    'chuzo-retro':{ portion:'1 persona', time:'15–20 min', pair:'gas-fuze400' }
+  };
+
   const ALL = {};
   ['smash','rellenas','retro'].forEach(cat=>{
-    MENU[cat].forEach(it=>{ it.obs = true; it.cat = cat; ALL[it.id] = it; });
+    MENU[cat].forEach(it=>{
+      it.obs = true; it.cat = cat; ALL[it.id] = it;
+      const info = DISH_INFO[it.id] || {};
+      it.portion = info.portion || '1 persona';
+      it.time = info.time || 'Al momento';
+      it.pair = info.pair || '';
+    });
   });
   ['sodas','gaseosas','extras'].forEach(cat=>{
     MENU[cat].forEach(it=>{ it.obs = false; it.cat = cat; ALL[it.id] = it; });
+  });
+
+  // Etiquetas calculadas solo a partir de los ingredientes publicados en la carta
+  // (sin afirmar "sin TACC" ni alérgenos que no estén confirmados por el negocio).
+  Object.keys(ALL).forEach(id=>{
+    const it = ALL[id];
+    const ingTxt = (it.ingredients || []).join(' ');
+    it.tags = {
+      pork: /tocineta|chorizo|salchicha/i.test(ingTxt),
+      dairy: /queso|crema|leche|mantequilla/i.test(ingTxt),
+      spicy: /jalape|chile|picante/i.test(ingTxt),
+      share: /compartir/i.test(it.badge || '')
+    };
   });
   const HERO = [...MENU.smash, ...MENU.rellenas, ...MENU.retro].filter(it=>it.hero);
   HERO.forEach((it,i)=>{ it.heroIndex = i; });
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
-  const money = n => '$' + Number(n).toLocaleString('es-CO');
+  // En la carta del cliente los precios se muestran solo con números (sin el signo $).
+  const money = n => Number(n).toLocaleString('es-CO');
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const state = { product:0, cart:{}, notes:{}, rating:0 };
+  const state = { product:0, cart:{}, notes:{}, guests:{}, groupMode:false, rating:0 };
   const heroEl = $('#hero'), stage = $('#heroStage'), ringScene = $('#ringScene');
   const carousel = $('#dishCarousel'), beltDock = $('#beltDock');
   const ghostA = $('#ghostA'), ghostB = $('#ghostB'), ghostC = $('#ghostC');
@@ -120,6 +154,59 @@
   const panelFlag = $('#panelFlag'), panelFlagImg = $('#panelFlagImg'), stageFlag = $('#stageFlag');
   const stageDishName = $('#stageDishName'), stageDishText = $('#stageDishText'), stageDishFlag = $('#stageDishFlag');
   const slides = [];
+
+  // ===== Filtros "¿Qué no comes?" =====
+  const FILTERS = [
+    { id:'no-pork', test: it => !it.tags.pork },
+    { id:'no-dairy', test: it => !it.tags.dairy },
+    { id:'no-spicy', test: it => !it.tags.spicy },
+    { id:'share', test: it => it.tags.share }
+  ];
+  const activeFilters = new Set();
+  let HERO_VIEW = HERO.slice();
+
+  function matchesFilters(it){
+    for(const id of activeFilters){
+      const f = FILTERS.find(x=>x.id === id);
+      if(f && !f.test(it)) return false;
+    }
+    return true;
+  }
+
+  function updateFilterUI(){
+    $$('.filter-chip').forEach(btn=>{
+      const on = activeFilters.has(btn.dataset.filter);
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const clear = $('#filterClear');
+    if(clear) clear.hidden = activeFilters.size === 0;
+    const status = $('#filterStatus');
+    if(status) status.textContent = activeFilters.size
+      ? HERO_VIEW.length + ' de ' + HERO.length + ' platos'
+      : HERO.length + ' platos';
+  }
+
+  function heroEmptyListHtml(){
+    const rows = [];
+    const extras = MENU.extras.filter(matchesFilters);
+    if(extras.length){
+      const it = extras[0];
+      rows.push('<div class="hero-empty-row"><span>' + esc(it.name) + '<small>' + esc(it.desc) + '</small></span>' +
+        '<b>' + money(it.price) + '</b>' +
+        '<button class="row-act add-btn" type="button" data-id="' + it.id + '">+ Añadir</button></div>');
+    }
+    const drinks = [...MENU.sodas, ...MENU.gaseosas].filter(matchesFilters);
+    if(drinks.length){
+      const prices = drinks.map(d => d.price);
+      const min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
+      rows.push('<div class="hero-empty-row"><span>Sodas y gaseosas<small>Sodas de la casa y gaseosas frías</small></span>' +
+        '<b>' + (min === max ? money(min) : money(min) + '–' + money(max)) + '</b>' +
+        '<a class="row-act" href="#bebidas">Ver bebidas</a></div>');
+    }
+    if(!rows.length) rows.push('<p class="hero-empty-sub">Escríbenos por WhatsApp y te ayudamos a armar tu pedido.</p>');
+    return rows.join('');
+  }
 
   // ===== Utilidades carrito =====
   function getTotals(){
@@ -148,6 +235,40 @@
     if(!ALL[id]) return;
     state.cart[id] = (state.cart[id] || 0) + 1;
     updateCartUI(true);
+    saveOrder();
+  }
+
+  // ===== Guardar el pedido en el dispositivo (si refresca la página no se pierde) =====
+  const STORE_KEY = 'retrobull_pedido_v1';
+  function saveOrder(){
+    try{
+      const cart = {}, notes = {}, guests = {};
+      Object.keys(state.cart).forEach(id=>{
+        if(ALL[id] && state.cart[id] > 0) cart[id] = state.cart[id];
+      });
+      Object.keys(cart).forEach(id=>{
+        if(state.notes[id]) notes[id] = state.notes[id];
+        if(state.guests[id]) guests[id] = state.guests[id];
+      });
+      localStorage.setItem(STORE_KEY, JSON.stringify({ cart, notes, guests, groupMode: !!state.groupMode }));
+    }catch(err){}
+  }
+  function loadOrder(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      if(!data || typeof data !== 'object') return;
+      Object.keys(data.cart || {}).forEach(id=>{
+        const q = Math.floor(Number(data.cart[id]));
+        if(ALL[id] && q > 0 && q <= 99) state.cart[id] = q;
+      });
+      Object.keys(state.cart).forEach(id=>{
+        if(typeof (data.notes || {})[id] === 'string') state.notes[id] = data.notes[id].slice(0, 180);
+        if(typeof (data.guests || {})[id] === 'string') state.guests[id] = data.guests[id].slice(0, 40);
+      });
+      state.groupMode = !!data.groupMode;
+    }catch(err){}
   }
 
   let toastTimer;
@@ -169,8 +290,30 @@
   }
 
   // ===== Portada cinematográfica =====
-  function buildHero(){
-    HERO.forEach((p, i)=>{
+  function renderHeroView(){
+    slides.length = 0;
+    carousel.innerHTML = '';
+    beltDock.innerHTML = '';
+    const stageEl = $('#heroStage'), panelEl = $('.dish-panel'), emptyEl = $('#heroEmpty');
+    if(!HERO_VIEW.length){
+      stageEl.classList.add('is-empty');
+      panelEl.classList.add('is-empty');
+      if(emptyEl) emptyEl.hidden = false;
+      heroEl.dataset.theme = 'clasica';
+      $('#slideNum').textContent = '00';
+      $('#slideTotal').textContent = '/ 00';
+      if($('#heroEmptyList')) $('#heroEmptyList').innerHTML = heroEmptyListHtml();
+      $('#panelTitle').textContent = 'Sin platos principales';
+      $('#panelCount').textContent = '0 platos';
+      if($('#panelAdd')) $('#panelAdd').disabled = true;
+      return;
+    }
+    stageEl.classList.remove('is-empty');
+    panelEl.classList.remove('is-empty');
+    if(emptyEl) emptyEl.hidden = true;
+    if($('#panelAdd')) $('#panelAdd').disabled = false;
+
+    HERO_VIEW.forEach((p, i)=>{
       const slide = document.createElement('div');
       slide.className = 'dish-slide' + (i === 0 ? ' active' : '') + (p.photo ? ' dish-photo' : '');
       slide.innerHTML = '<div class="dish-float"><img class="dish-img" src="' + p.img + '" alt="' + esc(p.name) + '" draggable="false"></div>';
@@ -189,8 +332,20 @@
       });
       beltDock.appendChild(item);
     });
-    $('#slideTotal').textContent = '/ ' + String(HERO.length).padStart(2, '0');
+    $('#slideTotal').textContent = '/ ' + String(HERO_VIEW.length).padStart(2, '0');
     setHero(0, 1, true);
+  }
+
+  function applyFilters(){
+    HERO_VIEW = HERO.filter(matchesFilters);
+    renderHeroView();
+    updateFilterUI();
+  }
+
+  function buildHero(){
+    HERO_VIEW = HERO.filter(matchesFilters);
+    renderHeroView();
+    updateFilterUI();
   }
 
   function runSweep(){
@@ -200,13 +355,16 @@
   }
 
   function setHero(index, dir, init){
-    const total = HERO.length;
+    const total = HERO_VIEW.length;
+    if(!total) return;
     index = (index + total) % total;
     const prev = state.product;
     if(!init && index === prev) return;
     const d = dir || (index > prev ? 1 : -1);
     state.product = index;
-    const p = HERO[index];
+    const p = HERO_VIEW[index];
+    const stageEl = $('#heroStage');
+    if(stageEl) stageEl.classList.toggle('single-result', total < 2);
 
     slides.forEach((el, k)=>{
       el.getAnimations().forEach(a=>a.cancel());
@@ -266,6 +424,35 @@
     $('#ingList').innerHTML = p.ingredients.map(ing=>'<span class="ing-chip">' + esc(ing) + '</span>').join('');
     $('#panelPrice').textContent = money(p.price);
 
+    // Ficha rápida del plato
+    if($('#factPortion')) $('#factPortion').textContent = p.portion || '1 persona';
+    const spiceEl = $('#factSpice');
+    if(spiceEl){
+      spiceEl.textContent = p.tags.spicy ? 'Pica' : 'No pica';
+      spiceEl.classList.toggle('hot', !!p.tags.spicy);
+    }
+    if($('#factTime')) $('#factTime').textContent = p.time || 'Al momento';
+    const pair = p.pair && ALL[p.pair] ? ALL[p.pair] : null;
+    if($('#factPair')) $('#factPair').textContent = pair ? pair.name + ' · ' + money(pair.price) : 'Bebida fría';
+    const pairAdd = $('#pairAdd');
+    if(pairAdd){
+      pairAdd.hidden = !pair;
+      pairAdd.dataset.id = pair ? pair.id : '';
+    }
+    const allergenLine = $('#allergenLine');
+    if(allergenLine){
+      const items = [];
+      if(p.tags.pork) items.push('<b>cerdo</b>');
+      if(p.tags.dairy) items.push('<b>lácteos</b>');
+      if(items.length){
+        allergenLine.classList.remove('none');
+        allergenLine.innerHTML = '<span>Según la carta</span>' + items.join('');
+      } else {
+        allergenLine.classList.add('none');
+        allergenLine.innerHTML = '<span>Según la carta: sin</span><b>cerdo</b><b>lácteos</b>';
+      }
+    }
+
     // bandera / país para las rellenas
     if(p.country && p.flag){
       if(heroCountry){
@@ -284,13 +471,13 @@
 
     $$('.belt-item').forEach((el, k)=>el.classList.toggle('active', k === index));
     const next1 = (index + 1) % total, prev1 = (index + total - 1) % total, next2 = (index + 2) % total;
-    ghostA.src = HERO[next1].img;
-    ghostB.src = HERO[prev1].img;
-    if(ghostC) ghostC.src = HERO[next2].img;
+    ghostA.src = HERO_VIEW[next1].img;
+    ghostB.src = HERO_VIEW[prev1].img;
+    if(ghostC) ghostC.src = HERO_VIEW[next2].img;
     const ghostTargets = [next1, prev1, next2];
     ghostBtns.forEach((btn, k)=>{
-      btn.setAttribute('aria-label', 'Ver ' + HERO[ghostTargets[k]].name);
-      btn.classList.toggle('photo', !!HERO[ghostTargets[k]].photo);
+      btn.setAttribute('aria-label', 'Ver ' + HERO_VIEW[ghostTargets[k]].name);
+      btn.classList.toggle('photo', !!HERO_VIEW[ghostTargets[k]].photo);
     });
     requestAnimationFrame(()=>{
       const activeBtn = beltDock.querySelector('.belt-item.active');
@@ -391,14 +578,16 @@
   function initHeroButtons(){
     if($('#heroAdd')){
       $('#heroAdd').addEventListener('click', ()=>{
-        const p = HERO[state.product];
+        const p = HERO_VIEW[state.product];
+        if(!p) return;
         addToCart(p.id);
         toast('✓ ' + p.name + ' en tu pedido 🔥');
         pulseBtn($('#heroAdd'), '✓ Añadido', 1250);
       });
     }
     $('#panelAdd').addEventListener('click', ()=>{
-      const p = HERO[state.product];
+      const p = HERO_VIEW[state.product];
+      if(!p) return;
       addToCart(p.id);
       toast('✓ ' + p.name + ' en tu pedido 🔥');
       pulseBtn($('#panelAdd'), '✓ Añadido', 1250);
@@ -407,25 +596,61 @@
     $('#nextBtn').addEventListener('click', ()=>setHero(state.product + 1, 1, false));
     ghostBtns.forEach((btn, k)=>{
       btn.addEventListener('click', ()=>{
-        const total = HERO.length, cur = state.product;
+        const total = HERO_VIEW.length;
+        if(total < 2) return;
+        const cur = state.product;
         const off = k === 0 ? 1 : (k === 1 ? -1 : 2);
         const target = (cur + off + total) % total;
         setHero(target, off === -1 ? -1 : 1, false);
       });
     });
 
+    // Filtros "¿Qué no comes?"
+    $$('.filter-chip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.dataset.filter;
+        if(!id) return;
+        if(activeFilters.has(id)) activeFilters.delete(id); else activeFilters.add(id);
+        applyFilters();
+      });
+    });
+    const filterClear = $('#filterClear');
+    if(filterClear){
+      filterClear.addEventListener('click', ()=>{ activeFilters.clear(); applyFilters(); });
+    }
+    document.addEventListener('click', e=>{
+      const clearBtn = e.target.closest('[data-clear-filters]');
+      if(!clearBtn) return;
+      activeFilters.clear();
+      applyFilters();
+    });
+
+    // Botón "+" de la bebida sugerida en la ficha del plato
+    const pairAdd = $('#pairAdd');
+    if(pairAdd){
+      pairAdd.addEventListener('click', ()=>{
+        const p = HERO_VIEW[state.product];
+        if(!p || !p.pair || !ALL[p.pair]) return;
+        const drink = ALL[p.pair];
+        addToCart(drink.id);
+        toast('✓ ' + drink.name + ' en tu pedido 🔥');
+        pulseBtn(pairAdd, '✓', 900);
+      });
+    }
+
     // navegación de la cabecera: La carta / Rellenas / Retro
     $$('.nav-links a[data-group]').forEach(link=>{
       link.addEventListener('click', e=>{
         e.preventDefault();
+        if(activeFilters.size){ activeFilters.clear(); HERO_VIEW = HERO.slice(); renderHeroView(); updateFilterUI(); }
         const group = link.dataset.group;
         const ids = group === 'rellenas'
           ? ['rel-americana','rel-argentina','rel-italiana','rel-colombiana','rel-mexicana']
           : ['papas-retro','chuzo-retro'];
-        const curId = HERO[state.product] ? HERO[state.product].id : '';
+        const curId = HERO_VIEW[state.product] ? HERO_VIEW[state.product].id : '';
         const pos = ids.indexOf(curId);
         const nextId = ids[(pos + 1 + ids.length) % ids.length] || ids[0];
-        const target = HERO.findIndex(x=>x.id === nextId);
+        const target = HERO_VIEW.findIndex(x=>x.id === nextId);
         if(target >= 0) setHero(target, 1, false);
         heroEl.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block: 'start'});
       });
@@ -500,15 +725,18 @@
     } else {
       html = ids.map(id=>{
         const it = ALL[id], q = state.cart[id];
+        const guestInput = state.groupMode
+          ? '<label class="line-field"><span>Para</span><input class="obs guest" data-id="' + id + '" placeholder="¿Para quién? (ej. Ana)" value="' + esc(state.guests[id] || '') + '"></label>'
+          : '';
         const obsInput = it.obs
-          ? '<input class="obs" data-id="' + id + '" placeholder="Observación (ej. sin pepinillo, sin cebolla)" value="' + esc(state.notes[id] || '') + '">'
+          ? '<label class="line-field"><span>Nota</span><input class="obs" data-id="' + id + '" placeholder="Sin pepinillo, sin cebolla…" value="' + esc(state.notes[id] || '') + '"></label>'
           : '';
         return '<div class="cart-item" data-id="' + id + '">' +
           '<div class="cart-item-top">' +
             '<span class="name">' + esc(it.name) + '</span>' +
             '<span class="qty"><button type="button" data-act="minus" data-id="' + id + '" aria-label="Quitar uno">−</button><span>' + q + '</span><button type="button" data-act="plus" data-id="' + id + '" aria-label="Agregar uno">+</button></span>' +
             '<b class="cart-line-total">' + money(q * it.price) + '</b>' +
-          '</div>' + obsInput +
+          '</div>' + guestInput + obsInput +
         '</div>';
       }).join('');
 
@@ -519,6 +747,16 @@
           '<span>🍟 ¿Agrandamos tu pedido? Súmale una <b>porción de papas</b> a tu hamburguesa.</span>' +
           '<b>' + money(papas.price) + '</b>' +
           '<button type="button" data-act="add" data-id="porcion-papas">+ Agregar</button>' +
+        '</div>';
+      }
+      const hasDrink = ids.some(id => ALL[id] && (ALL[id].cat === 'sodas' || ALL[id].cat === 'gaseosas'));
+      if(hasBurger && !hasDrink && ALL['soda-cherry'] && ALL['soda-mango']){
+        html += '<div class="upsell upsell-drink">' +
+          '<span>🥤 ¿Y para tomar? Súmale una <b>soda de la casa</b> a tu pedido.</span>' +
+          '<div class="upsell-actions">' +
+            '<button type="button" data-act="add" data-id="soda-cherry">+ Cherry Cola · ' + money(ALL['soda-cherry'].price) + '</button>' +
+            '<button type="button" data-act="add" data-id="soda-mango">+ Mango Biche · ' + money(ALL['soda-mango'].price) + '</button>' +
+          '</div>' +
         '</div>';
       }
     }
@@ -537,6 +775,8 @@
   }
 
   function openCart(){
+    const groupToggle = $('#groupMode');
+    if(groupToggle) groupToggle.checked = !!state.groupMode;
     renderCart();
     overlay.classList.add('show');
     overlay.setAttribute('aria-hidden', 'false');
@@ -574,7 +814,7 @@
       if(b.dataset.act === 'add'){
         addToCart(id);
         renderCart();
-        toast('✓ ' + ALL[id].name + ' agregada 🔥');
+        toast('✓ ' + ALL[id].name + ' en tu pedido 🔥');
         return;
       }
       if(!state.cart[id]) return;
@@ -582,17 +822,33 @@
         state.cart[id]++;
       } else {
         state.cart[id]--;
-        if(state.cart[id] <= 0){ delete state.cart[id]; delete state.notes[id]; }
+        if(state.cart[id] <= 0){ delete state.cart[id]; delete state.notes[id]; delete state.guests[id]; }
       }
       updateCartUI(true);
       renderCart();
+      saveOrder();
     });
 
     $('#cartLines').addEventListener('input', e=>{
+      if(e.target.classList.contains('guest')){
+        state.guests[e.target.dataset.id] = e.target.value;
+        saveOrder();
+        return;
+      }
       if(e.target.classList.contains('obs')){
         state.notes[e.target.dataset.id] = e.target.value;
+        saveOrder();
       }
     });
+
+    const groupToggle = $('#groupMode');
+    if(groupToggle){
+      groupToggle.addEventListener('change', ()=>{
+        state.groupMode = groupToggle.checked;
+        renderCart();
+        saveOrder();
+      });
+    }
 
     $('#copyBank').addEventListener('click', ()=>{
       const btn = $('#copyBank');
@@ -632,8 +888,11 @@
       ids.forEach(id=>{
         const p = ALL[id], q = state.cart[id];
         total += q * p.price;
+        const guest = state.groupMode ? (state.guests[id] || '').trim() : '';
         const obs = (state.notes[id] || '').trim();
-        txt += '- ' + q + 'x ' + p.name + ' — ' + money(q * p.price) + (obs ? ' (Obs: ' + obs + ')' : '') + '\n';
+        txt += '- ' + q + 'x ' + p.name + ' — ' + money(q * p.price) +
+          (guest ? ' (Para: ' + guest + ')' : '') +
+          (obs ? ' (Obs: ' + obs + ')' : '') + '\n';
       });
       txt += '\n*TOTAL: ' + money(total) + '*\nPago: ' + $('#pago').value + '\nContacto: ' + contacto + '\n\nConfirmo mi pedido y el pago.';
 
@@ -652,7 +911,10 @@
       }
       setTimeout(()=>{
         closeCart();
-        state.cart = {}; state.notes = {};
+        state.cart = {}; state.notes = {}; state.guests = {}; state.groupMode = false;
+        const gt = $('#groupMode');
+        if(gt) gt.checked = false;
+        saveOrder();
         updateCartUI(true);
         renderCart();
         done.classList.remove('show'); fb.classList.remove('show');
@@ -727,6 +989,7 @@
 
   // ===== Inicio =====
   function init(){
+    loadOrder();
     buildHero();
     renderMenu();
     initHeroButtons();
@@ -734,6 +997,8 @@
     initRating();
     initToTop();
     initTicker();
+    const gt = $('#groupMode');
+    if(gt) gt.checked = !!state.groupMode;
     updateCartUI(false);
     renderCart();
     updateModeFields();

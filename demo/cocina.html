@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cocina — Retro Bull (DEMO Carta Viva)</title>
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="panel.css?v=18">
+</head>
+<body data-page="cocina">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand" aria-label="Retro Bull · Cocina">
+      <img src="assets/logo.png" alt="Retro Bull">
+      <span class="brand-tag">Cocina</span>
+    </div>
+    <span class="demo-pill">Solo comandas</span>
+    <span class="clock" id="clock" aria-hidden="true" style="margin-left:auto"></span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Cocina · comandas en vivo (demo local)</span>
+      <h1>Comandas <em>en cocina</em></h1>
+      <p class="page-sub">Aquí solo aparecen los pedidos que el cajero envió a cocina. Letra grande, notas visibles y un botón para avisar cuando el pedido esté listo.</p>
+    </div>
+  </div>
+
+  <div class="kitchen-grid">
+    <section class="kcol is-pending" aria-label="Comandas en cocina">
+      <div class="kcol-head">
+        <h2>🔥 En cocina <span id="countCocina">0</span></h2>
+        <span class="demo-pill">Pedidos aceptados</span>
+      </div>
+      <p class="kcol-sub">Comandas enviadas por Caja. Marca <b style="color:var(--cream)">Listo</b> cuando el pedido salga para entregar.</p>
+      <div class="kcol-cards" id="pendingCards" aria-live="polite"></div>
+    </section>
+
+    <section class="kcol is-ready" aria-label="Comandas listas">
+      <div class="kcol-head">
+        <h2>✓ Listos <span id="countListos">0</span></h2>
+        <span class="demo-pill">Avisar a Caja</span>
+      </div>
+      <p class="kcol-sub">Ya salieron de cocina. El cajero los ve como <b style="color:var(--cream)">Listo</b> y los entrega.</p>
+      <div class="kcol-cards" id="readyCards" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="side-card" style="margin-top:14px">
+    <p class="demo-warn" style="margin-top:0"><b>Demo local:</b> esta pantalla comparte los pedidos con Caja solo entre pestañas de este mismo navegador. No muestra precios, no cobra y no imprime. En la versión real, Caja y Cocina estarían conectadas por un servidor y podrían estar en equipos distintos.</p>
+  </div>
+</main>
+
+<div class="new-alert is-kitchen" id="kitchenAlert" role="status" aria-live="assertive"></div>
+
+<script src="demo-shared.js"></script>
+<script src="cocina.js"></script>
+</body>
+</html>

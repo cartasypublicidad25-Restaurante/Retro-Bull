@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0d0b0a">
 <link rel="icon" href="assets/logo.png">
 <link rel="preload" href="assets/fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261220-4">
+<link rel="stylesheet" href="styles.css?v=20261222-3">
 </head>
 <body id="top">
 
@@ -42,10 +42,30 @@
       <div class="hero-copy">
         <div class="hero-kicker"><span>Barrio Obrero · Bello</span></div>
         <div class="slogan">La smash más rápida de Bello</div>
+        <div class="filter-bar" id="filterBar" role="group" aria-label="Filtrar platos según lo que no comes">
+          <span class="filter-q">¿Qué no comes?</span>
+          <button class="filter-chip" type="button" data-filter="no-pork" aria-pressed="false">Sin cerdo</button>
+          <button class="filter-chip" type="button" data-filter="no-dairy" aria-pressed="false">Sin lácteos</button>
+          <button class="filter-chip" type="button" data-filter="no-spicy" aria-pressed="false">Sin picante</button>
+          <button class="filter-chip" type="button" data-filter="share" aria-pressed="false">Para compartir</button>
+          <button class="filter-clear" type="button" id="filterClear" hidden>Ver todo</button>
+          <span class="filter-status" id="filterStatus" aria-live="polite">10 platos</span>
+        </div>
+        <p class="filter-note">Filtros guía según los ingredientes de la carta. ¿Alergias o TACC? <a href="https://wa.me/573126357425?text=Hola%20Retro%20Bull%2C%20quiero%20confirmar%20ingredientes%20por%20alergias%20o%20TACC." target="_blank" rel="noopener">Confírmalo por WhatsApp</a>.</p>
       </div>
 
       <div class="hero-visual">
         <div class="hero-stage" id="heroStage">
+          <div class="hero-empty" id="heroEmpty" hidden>
+            <span class="panel-kicker">Sin resultados en platos principales</span>
+            <strong class="hero-empty-title">Con estos filtros no hay platos principales.</strong>
+            <p class="hero-empty-sub">Pero sí puedes pedir:</p>
+            <div class="hero-empty-list" id="heroEmptyList"></div>
+            <div class="hero-empty-actions">
+              <button class="btn btn-gold" type="button" data-clear-filters>Ver toda la carta</button>
+              <a class="btn btn-ghost" href="https://wa.me/573126357425?text=Hola%20Retro%20Bull%2C%20quiero%20hacer%20un%20pedido%20con%20una%20restricci%C3%B3n%20alimentaria." target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+            </div>
+          </div>
           <img class="stage-flag" id="stageFlag" alt="" aria-hidden="true" draggable="false">
           <div class="stage-word-wrap" aria-hidden="true"><div class="stage-word" id="heroWord">CLÁSICA</div></div>
 
@@ -169,7 +189,7 @@
           </div>
 
           <div class="stage-foot">
-            <span id="stageCaption">Precio de carta · $22.900</span>
+            <span id="stageCaption">Precio de carta · 22.900</span>
           </div>
         </div>
 
@@ -182,10 +202,18 @@
             <strong class="panel-title" id="panelTitle">Smash Clásica</strong>
             <span class="panel-flag" id="panelFlag"><img id="panelFlagImg" alt=""></span>
           </div>
+          <div class="quick-facts" id="quickFacts">
+            <div class="fact"><span>¿Para cuántos?</span><b id="factPortion">1 persona</b></div>
+            <div class="fact"><span>¿Pica?</span><b id="factSpice">No pica</b></div>
+            <div class="fact"><span>¿Cuánto tarda?</span><b id="factTime">10–15 min</b></div>
+            <div class="fact fact-pair"><span>¿Qué tomo?</span><b><span id="factPair">Cherry Cola · 6.000</span><button class="pair-add" id="pairAdd" type="button" aria-label="Añadir la bebida sugerida" data-id="soda-cherry">+</button></b></div>
+          </div>
+          <div class="allergen-line" id="allergenLine"><span>Contiene</span><b>cerdo</b><b>lácteos</b></div>
           <div class="ing-list" id="ingList"></div>
-          <div class="panel-total"><span>Precio</span><strong id="panelPrice">$22.900</strong></div>
+          <p class="panel-empty-msg" id="panelEmptyMsg">Ningún plato principal cumple esos filtros ahora. Toca <b>Ver toda la carta</b> o mira las opciones sugeridas.</p>
+          <div class="panel-total"><span>Precio</span><strong id="panelPrice">22.900</strong></div>
           <button class="panel-add" id="panelAdd" type="button">Añadir al pedido</button>
-          <p class="panel-note">Las observaciones (sin pepinillo, sin salsa…) las escribes al armar tu pedido.</p>
+          <p class="panel-note">Las observaciones (sin pepinillo, sin salsa…) las escribes al armar tu pedido.<br>¿Alergias o TACC? La carta puede no listar todo (salsas, pan). <a href="https://wa.me/573126357425?text=Hola%20Retro%20Bull%2C%20quiero%20confirmar%20ingredientes%20por%20alergias%20o%20TACC." target="_blank" rel="noopener">Confírmalo por WhatsApp</a>.</p>
         </aside>
       </div>
     </div>
@@ -205,7 +233,7 @@
     <section class="menu-section extras-section" id="extras">
       <div class="section-head">
         <span class="kicker">Para agrandar tu pedido</span>
-        <h2>¿Con papas? <em>$5.000</em></h2>
+        <h2>¿Con papas? <em id="extrasPriceLabel">5.000</em></h2>
         <p class="section-sub">Súmale una porción de papas a la francesa a tu hamburguesa y arma el combo: hamburguesa + papas + bebida.</p>
       </div>
       <div class="extras-wrap" id="extrasWrap"></div>
@@ -294,7 +322,7 @@
 
     <div class="cart-lines" id="cartLines"></div>
 
-    <div class="cart-total"><span>Total</span><strong id="cartTotal">$0</strong></div>
+    <div class="cart-total"><span>Total</span><strong id="cartTotal">0</strong></div>
 
     <div class="checkout">
       <h3>¿Cómo lo quieres?</h3>
@@ -320,6 +348,11 @@
       <h3>Tus datos</h3>
       <input id="contacto" type="text" placeholder="Nombre y teléfono (para confirmar)" autocomplete="name">
 
+      <label class="group-toggle" for="groupMode">
+        <input type="checkbox" id="groupMode">
+        <span><b>¿Piden en grupo?</b> Actívalo y anota el nombre de cada persona en sus platos. Así la cocina sabe de quién es cada uno.</span>
+      </label>
+
       <h3>Método de pago</h3>
       <select id="pago">
         <option value="Transferencia">Transferencia</option>
@@ -342,7 +375,7 @@
 </div>
 
 <button class="cart-bar" id="cartBar" type="button">
-  <span id="cartBarInfo">0 productos · $0</span>
+  <span id="cartBarInfo">0 productos · 0</span>
   <b>Ver mi pedido →</b>
 </button>
 
@@ -350,6 +383,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=20261220-4"></script>
+<script src="app.js?v=20261222-4"></script>
 </body>
 </html>

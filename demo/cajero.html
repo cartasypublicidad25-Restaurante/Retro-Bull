@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caja — Retro Bull (DEMO Carta Viva)</title>
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="panel.css?v=18">
+</head>
+<body data-page="caja">
+
+<!-- ============================================================
+     LOGIN (siempre se pide usuario y contraseña para entrar a Caja)
+     ============================================================ -->
+<div class="gate" id="loginGate">
+  <div class="gate-card">
+    <img class="gate-logo" src="assets/logo.png" alt="Retro Bull">
+    <span class="eyebrow">Carta Viva · Caja · Demo local</span>
+    <h1>Inicia <em>sesión</em></h1>
+    <p class="gate-sub">Solo el personal registrado puede abrir la caja.</p>
+    <form id="loginForm" class="gate-form" autocomplete="on">
+      <label>Usuario
+        <input id="loginUser" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tu usuario">
+      </label>
+      <label>Contraseña
+        <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
+      </label>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button class="btn btn-gold gate-btn" type="submit" id="loginSubmit">Entrar a Caja</button>
+    </form>
+    <div class="demo-creds">
+      <b>Datos de la demo:</b> <code>admin</code> / <code>RetroBull2026</code> · <code>cajero1</code> / <code>Caja2026</code>
+      <span>En la versión real cada persona tiene su usuario y clave; aquí se guardan solo en este navegador.</span>
+    </div>
+    <a class="gate-link" href="index.html">← Volver al inicio de la demo</a>
+  </div>
+</div>
+
+<!-- ============================================================
+     ABRIR CAJA (base inicial para dar cambios)
+     ============================================================ -->
+<div class="gate" id="openGate" hidden>
+  <div class="gate-card">
+    <img class="gate-logo" src="assets/logo.png" alt="Retro Bull">
+    <span class="eyebrow">Caja · Retro Bull</span>
+    <h1>Abrir <em>caja</em></h1>
+    <p class="gate-sub">Hola, <b id="openUserName">—</b>. Cada turno inicia en <b>$0</b>: ingresa el efectivo con el que abres la caja (la <b>base para dar cambios</b>).</p>
+    <p class="form-notice" id="openGateNotice" hidden></p>
+    <form id="openShiftForm" class="gate-form" autocomplete="off">
+      <label>Base inicial en efectivo (COP)
+        <div class="money-input"><span>$</span><input id="openBase" type="text" inputmode="numeric" required placeholder="100.000"></div>
+      </label>
+      <div class="quick-amounts" aria-label="Montos rápidos">
+        <button type="button" data-amount="50000">$50.000</button>
+        <button type="button" data-amount="100000">$100.000</button>
+        <button type="button" data-amount="200000">$200.000</button>
+        <button type="button" data-amount="0">$0</button>
+      </div>
+      <p class="form-error" id="openShiftError" role="alert"></p>
+      <button class="btn btn-gold gate-btn" type="submit" id="openShiftSubmit">Abrir caja</button>
+    </form>
+    <div class="gate-last" id="openGateLast" hidden>
+      <div class="gate-last-title">Último cierre guardado</div>
+      <div class="gate-last-info" id="openGateLastInfo"></div>
+      <div class="gate-last-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="openGateReprintBtn">🖨 Reimprimir cierre</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="openGateInvoicesBtn">🧾 Ver facturas</button>
+      </div>
+    </div>
+    <button class="gate-link as-btn" id="logoutFromOpen" type="button">Cerrar sesión</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     APLICACIÓN DE CAJA
+     ============================================================ -->
+<div id="appShell" hidden>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="index.html" aria-label="Retro Bull · inicio demo">
+        <img src="assets/logo.png" alt="Retro Bull">
+        <span class="brand-tag">Caja</span>
+      </a>
+      <span class="demo-pill">Demo local</span>
+      <nav class="topnav" aria-label="Navegación demo">
+        <a href="index.html">Inicio</a>
+        <a href="cliente.html?mesa=4" target="_blank" rel="noopener">Carta cliente</a>
+        <a href="cajero.html" class="active" aria-current="page">Caja</a>
+        <a href="cocina.html">Cocina</a>
+      </nav>
+      <span class="clock" id="clock" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <div class="session-bar" id="sessionBar" aria-label="Estado del turno">
+    <div class="session-info">
+      <span class="session-dot" aria-hidden="true"></span>
+      <span id="shiftInfo">Turno abierto</span>
+    </div>
+    <div class="session-cash" aria-live="polite">
+      <span>💵 Efectivo en caja</span>
+      <b id="cashInDrawer">$0</b>
+    </div>
+    <div class="session-sales" aria-live="polite">
+      <span>Ventas del turno</span>
+      <b id="shiftSales">$0</b>
+    </div>
+    <div class="session-user">
+      <span class="session-user-name">👤 <b id="userName">—</b> · <span id="userRole">—</span></span>
+      <button class="session-btn" id="usersBtn" type="button">Usuarios y claves</button>
+      <button class="session-btn" id="logoutBtn" type="button">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <span class="eyebrow">Mostrador · pedidos en vivo (demo local)</span>
+        <h1>Pedidos <em>en caja</em></h1>
+        <p class="page-sub">Aquí llegan los pedidos de la carta del cliente. Suena y se resalta el pedido nuevo: revisa, imprime, acepta, envía a cocina y entrega.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-gold" id="simulateBtn" type="button" title="Crea un pedido de ejemplo sin abrir la carta del cliente">＋ Simular pedido</button>
+        <button class="btn btn-ghost" id="productsBtn" type="button" hidden>🍔 Productos</button>
+        <button class="btn btn-ghost" id="purchasesBtn" type="button">🛒 Compras</button>
+        <button class="btn btn-ghost" id="inventoryBtn" type="button">📦 Inventario</button>
+        <button class="btn btn-ghost" id="reportsBtn" type="button">📈 Reportes</button>
+        <button class="btn btn-ghost" id="emailsBtn" type="button">📧 Correos <span class="msg-count" id="emailsCount" hidden>0</span></button>
+        <button class="btn btn-danger" id="closeShiftBtn" type="button">Cerrar caja</button>
+      </div>
+    </div>
+
+    <section class="stats" aria-label="Resumen de pedidos">
+      <div class="stat is-nuevo" id="statNuevoCard"><span>Nuevos</span><b id="statNuevo">0</b></div>
+      <div class="stat" id="statAceptadoCard"><span>Aceptados</span><b id="statAceptados">0</b></div>
+      <div class="stat is-cocina" id="statCocinaCard"><span>En cocina</span><b id="statCocina">0</b></div>
+      <div class="stat is-listo" id="statListoCard"><span>Listos</span><b id="statListos">0</b></div>
+      <div class="stat" id="statEntregadoCard"><span>Entregados</span><b id="statEntregados">0</b></div>
+    </section>
+
+    <div class="layout">
+      <section aria-label="Listado de pedidos">
+        <div class="filters" id="filters" role="tablist" aria-label="Filtrar pedidos por estado"></div>
+        <div class="orders" id="orders" aria-live="polite"></div>
+      </section>
+
+      <aside class="side">
+        <div class="side-card">
+          <h3>Resumen del turno</h3>
+          <div class="side-kpi"><span>Base inicial</span><b id="summaryBase">$0</b></div>
+          <div class="side-kpi"><span>Ventas en efectivo</span><b id="summaryCashSales">$0</b></div>
+          <div class="side-kpi"><span>Ventas por transferencia</span><b id="summaryTransferSales">$0</b></div>
+          <div class="side-kpi"><span>Total ventas del turno</span><b id="summaryTotalSales">$0</b></div>
+          <div class="side-kpi"><span>Compras del turno</span><b id="summaryPurchases">−$0</b></div>
+          <div class="side-kpi side-kpi-cash"><span>💵 Efectivo en caja</span><b id="summaryExpectedCash" class="green">$0</b></div>
+          <p class="demo-warn"><b>Efectivo en caja</b> = base inicial + pagos en efectivo recibidos − compras pagadas en efectivo. Transferencias y compras por transferencia no afectan el efectivo físico. Cifras de la demo (solo este navegador).</p>
+        </div>
+
+        <div class="side-card">
+          <h3>Flujo del pedido</h3>
+          <div class="steps">
+            <div class="step"><i>1</i><span><b>Nuevo:</b> suena y se resalta. Revisa pago y datos; puedes <b>Imprimir</b>.</span></div>
+            <div class="step"><i>2</i><span><b>Aceptar pedido:</b> confirmas que lo recibiste.</span></div>
+            <div class="step"><i>3</i><span><b>Enviar a cocina:</b> aparece en la pantalla de Cocina.</span></div>
+            <div class="step"><i>4</i><span><b>Cocina marca listo:</b> aquí cambia a <b>Listo</b>.</span></div>
+            <div class="step"><i>5</i><span><b>Entregar y cobrar:</b> cierra el pedido y suma a las ventas del turno.</span></div>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h3>Cierres de caja</h3>
+          <div class="closure-list" id="closuresList"></div>
+        </div>
+
+        <div class="side-card">
+          <h3>Abrir otras pantallas</h3>
+          <div class="mini-list">
+            <a href="cocina.html" target="_blank" rel="noopener">Pantalla de cocina <span>Abrir →</span></a>
+            <a href="cliente.html?mesa=4" target="_blank" rel="noopener">Carta del cliente · Mesa 4 <span>Abrir →</span></a>
+            <a href="index.html">Volver al inicio <span>Inicio</span></a>
+          </div>
+          <button class="reset-demo-btn" id="resetBtn" type="button">Reiniciar demo (borra pedidos, usuarios y cierres)</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="new-alert" id="newAlert" role="status" aria-live="assertive"></div>
+
+<!-- ============================================================
+     MODAL: CERRAR CAJA
+     ============================================================ -->
+<div class="modal" id="closeModal" aria-hidden="true">
+  <div class="panel-modal" role="dialog" aria-modal="true" aria-labelledby="closeTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Turno de caja</span><h3 id="closeTitle">Cerrar caja</h3></div>
+      <button type="button" class="icon-btn" id="closeModalX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <div class="close-summary" id="closeSummary"></div>
+      <div class="close-warning" id="closeWarning" hidden></div>
+      <div class="close-count" id="closeCountBox">
+        <label for="closeCounted">Efectivo contado en caja (COP)</label>
+        <div class="money-input"><span>$</span><input id="closeCounted" type="text" inputmode="numeric" placeholder="Escribe lo que contaste" autocomplete="off"></div>
+        <p class="close-diff" id="closeDiff">Escribe el efectivo contado para calcular la diferencia.</p>
+      </div>
+      <p class="form-error" id="closeError" role="alert"></p>
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-ghost" id="closeInvoicesBtn">🧾 Facturas del turno</button>
+        <button type="button" class="btn btn-ghost" id="closePrintBtn">🖨 Imprimir cierre</button>
+        <button type="button" class="btn btn-gold" id="closeConfirmBtn">Confirmar cierre de caja</button>
+      </div>
+      <p class="form-hint">Al confirmar se guarda el cierre, se abre la vista para imprimirlo y la caja queda cerrada para abrir un turno nuevo. También puedes reimprimirlo desde “Cierres de caja” cuando abras otro turno.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: INVENTARIO / VENTAS POR PRODUCTO
+     ============================================================ -->
+<div class="modal" id="inventoryModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Reporte del turno</span><h3 id="invTitle">Inventario y ventas por producto</h3></div>
+      <button type="button" class="icon-btn" id="invCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <p class="form-hint" id="invSummary"></p>
+      <div class="inv-table-wrap" id="invTable"></div>
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-ghost" id="invCloseBtn">Cerrar</button>
+        <button type="button" class="btn btn-gold" id="invPrintBtn">🖨 Imprimir inventario</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: USUARIOS Y CLAVES
+     ============================================================ -->
+<div class="modal" id="usersModal" aria-hidden="true">
+  <div class="panel-modal" role="dialog" aria-modal="true" aria-labelledby="usersTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Accesos de la demo</span><h3 id="usersTitle">Usuarios y claves</h3></div>
+      <button type="button" class="icon-btn" id="usersCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <section class="form-block">
+        <h4>Mi cuenta</h4>
+        <p class="form-hint">Sesión: <b id="meName">—</b> · <span id="meRole">—</span> · <span id="meUser">—</span></p>
+        <form id="myPassForm" class="form-grid" autocomplete="off">
+          <label>Clave actual<input type="password" id="myCurPass" required autocomplete="current-password"></label>
+          <label>Nueva clave<input type="password" id="myNewPass" required minlength="4" autocomplete="new-password"></label>
+          <label>Repetir nueva clave<input type="password" id="myNewPass2" required minlength="4" autocomplete="new-password"></label>
+          <div class="form-actions"><button type="submit" class="btn btn-gold btn-sm">Cambiar mi clave</button></div>
+        </form>
+        <p class="form-msg" id="myPassMsg" role="status"></p>
+      </section>
+
+      <section class="form-block" id="adminUsersBlock" hidden>
+        <h4>Personal registrado <span class="small">(solo administrador)</span></h4>
+        <div class="users-list" id="usersList"></div>
+        <p class="form-msg" id="usersMsg" role="status"></p>
+
+        <h4 style="margin-top:16px">Agregar usuario</h4>
+        <form id="addUserForm" class="form-grid" autocomplete="off">
+          <label>Nombre<input type="text" id="newUserName" required maxlength="40" placeholder="Ej: Camila"></label>
+          <label>Usuario<input type="text" id="newUserUser" required maxlength="20" placeholder="ej: camila" autocapitalize="none" spellcheck="false"></label>
+          <label>Rol<select id="newUserRole"><option value="cajero">Cajero</option><option value="admin">Administrador</option></select></label>
+          <label>Clave inicial<input type="password" id="newUserPass" required minlength="4" autocomplete="new-password"></label>
+          <div class="form-actions"><button type="submit" class="btn btn-gold btn-sm">Agregar usuario</button></div>
+        </form>
+        <p class="form-msg" id="addUserMsg" role="status"></p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: COBRAR PEDIDO (descuento, pago único/mixto, dividir cuenta)
+     ============================================================ -->
+<div class="modal" id="payModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker" id="payKicker">Cobrar pedido</span><h3 id="payTitle">Cobrar</h3></div>
+      <button type="button" class="icon-btn" id="payCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body" id="payBody">
+      <div class="pay-order-line" id="payOrderSummary"></div>
+
+      <section class="form-block" id="payDiscountBlock">
+        <h4>Descuento</h4>
+        <div class="discount-applied" id="payDiscountApplied" hidden></div>
+        <form id="payDiscountForm" class="discount-form" autocomplete="off">
+          <label>Tipo
+            <select id="payDiscountType"><option value="percent">Porcentaje (%)</option><option value="amount">Monto ($)</option></select>
+          </label>
+          <label>Valor
+            <input id="payDiscountValue" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+          </label>
+          <label class="discount-reason">Motivo (opcional)
+            <input id="payDiscountReason" type="text" maxlength="40" placeholder="Ej: cortesía, promo" autocomplete="off">
+          </label>
+          <div class="discount-actions">
+            <button type="submit" class="btn btn-ghost btn-sm" id="payDiscountApply">Aplicar descuento</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="payDiscountRemove" hidden>Quitar</button>
+          </div>
+        </form>
+        <p class="discount-locked" id="payDiscountLocked" hidden>Solo el <b>administrador</b> puede aplicar o quitar descuentos. Puedes cobrar la cuenta con el descuento que ya esté aplicado.</p>
+        <p class="form-msg" id="payDiscountMsg" role="status"></p>
+      </section>
+
+      <div class="pay-totals" id="payTotals"></div>
+
+      <div class="pay-tabs" role="tablist" aria-label="Forma de cobro">
+        <button type="button" class="pay-tab active" id="payTabSingle" data-paymode="single" role="tab" aria-selected="true">Paga todo uno</button>
+        <button type="button" class="pay-tab" id="payTabSplit" data-paymode="split" role="tab" aria-selected="false">Dividir cuenta</button>
+      </div>
+
+      <section id="paySingle" class="pay-pane">
+        <div class="pay-pane-head">
+          <h4 class="pay-h4">Forma de pago</h4>
+          <span class="pay-balance" id="singleBalance"></span>
+        </div>
+        <div class="pay-methods" role="group" aria-label="Método de pago">
+          <label class="pay-method"><input type="radio" name="payOneMethod" value="Efectivo"><span>💵 Efectivo</span></label>
+          <label class="pay-method"><input type="radio" name="payOneMethod" value="Transferencia"><span>📲 Transferencia</span></label>
+          <label class="pay-method"><input type="radio" name="payOneMethod" value="Mixto"><span>🔀 Mixto</span></label>
+        </div>
+        <div class="pay-mixed" id="payMixedBox" hidden>
+          <p class="form-hint">Parte en efectivo y parte en transferencia. Escribe uno de los dos y el otro se completa solo.</p>
+          <div class="pay-mixed-grid">
+            <label>Efectivo
+              <div class="money-input"><span>$</span><input id="payMixCash" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+            </label>
+            <label>Transferencia
+              <div class="money-input"><span>$</span><input id="payMixTransfer" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+            </label>
+          </div>
+          <p class="close-diff" id="payMixDiff"></p>
+        </div>
+        <button type="button" class="btn btn-green pay-primary" id="paySingleBtn">Cobrar y entregar ✓</button>
+      </section>
+
+      <section id="paySplit" class="pay-pane" hidden>
+        <div class="split-top">
+          <div class="split-count">
+            <label for="splitCountVal">Dividir entre</label>
+            <div class="stepper">
+              <button type="button" data-split-step="-1" aria-label="Menos personas" id="splitMinus">−</button>
+              <b id="splitCountVal">2</b>
+              <button type="button" data-split-step="1" aria-label="Más personas" id="splitPlus">+</button>
+            </div>
+          </div>
+          <div class="split-tools">
+            <button type="button" class="btn btn-ghost btn-sm" id="splitEqualBtn">Partes iguales</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="splitResetBtn">Reiniciar división</button>
+          </div>
+        </div>
+        <div class="split-rest-row">
+          <label for="splitRestSelect">El resto lo paga</label>
+          <select id="splitRestSelect" aria-label="Persona que recibe el resto"></select>
+          <span class="split-rest-hint">Si alguien paga menos (ej. solo tiene $15.000), a esta persona se le suma el resto automáticamente.</span>
+        </div>
+        <p class="form-hint" id="splitHint"></p>
+
+        <div class="split-assign" id="splitAssign">
+          <div class="sa-head"><b>¿Qué paga cada persona?</b><span>Toca un producto y elige quién lo paga. Si comparten un plato, asígnalo a uno y ajusta el monto del otro.</span></div>
+          <div class="sa-list" id="splitAssignList"></div>
+        </div>
+
+        <div class="split-list" id="splitList"></div>
+        <button type="button" class="btn btn-ghost btn-sm split-add-btn" id="splitAddBtn">＋ Agregar otro</button>
+        <div class="split-summary" id="splitSummary"></div>
+        <p class="form-msg" id="splitMsg" role="status"></p>
+        <button type="button" class="btn btn-green pay-primary" id="splitDeliverBtn" hidden>Entregar pedido ✓</button>
+      </section>
+
+      <p class="form-error" id="payError" role="alert"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: CORREOS A CLIENTES Y SUSCRIPTORES DE PROMOCIONES (DEMO)
+     ============================================================ -->
+<div class="modal" id="emailsModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="emailsTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Avisos automáticos por correo</span><h3 id="emailsTitle">Correos a clientes</h3></div>
+      <button type="button" class="icon-btn" id="emailsCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <p class="form-hint"><b>Demo local:</b> cuando un pedido pasa a <b>Listo</b>, aquí se genera el correo para el cliente (si es <b>Domicilio</b>, dice que el pedido <b>ya fue enviado</b>). En la demo no se envía solo: pulsa “Abrir en tu correo” para revisarlo en tu app de correo. En producción se envía automático con un servicio de email (Resend, Brevo, SendGrid, etc.) desde el servidor.</p>
+      <div class="panel-modal-actions" style="justify-content:flex-start;margin-top:0">
+        <button type="button" class="btn btn-ghost btn-sm" id="emailsCopySubsBtn">📋 Copiar correos de promociones</button>
+        <span class="form-msg" id="emailsMsg" role="status" style="margin-top:0"></span>
+      </div>
+      <div class="report-h">Avisos generados <span id="emailsCountLabel">(0)</span></div>
+      <div class="email-list" id="emailList"></div>
+      <div class="report-h" style="margin-top:14px">Suscriptores de promociones <span id="subsCountLabel">(0)</span></div>
+      <p class="form-hint" style="margin-bottom:6px">Clientes que al hacer su pedido marcaron que quieren recibir promociones por correo.</p>
+      <div class="subs-list" id="subsList"></div>
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-gold" id="emailsCloseBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: REPORTES DE VENTAS (día / semana / mes / año)
+     ============================================================ -->
+<div class="modal" id="reportsModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="reportsTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Historial de cierres</span><h3 id="reportsTitle">Reporte de ventas</h3></div>
+      <button type="button" class="icon-btn" id="reportsCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <div class="report-toolbar">
+        <div class="report-tabs" role="tablist" aria-label="Elegir período">
+          <button type="button" class="chip report-tab active" data-report-mode="day" role="tab" aria-selected="true">Día</button>
+          <button type="button" class="chip report-tab" data-report-mode="week" role="tab" aria-selected="false">Semana</button>
+          <button type="button" class="chip report-tab" data-report-mode="month" role="tab" aria-selected="false">Mes</button>
+          <button type="button" class="chip report-tab" data-report-mode="year" role="tab" aria-selected="false">Año</button>
+          <button type="button" class="chip report-tab" data-report-mode="all" role="tab" aria-selected="false">Todo</button>
+        </div>
+        <div class="report-nav">
+          <button type="button" class="icon-btn" id="reportPrevBtn" aria-label="Período anterior">←</button>
+          <b id="reportPeriodLabel">—</b>
+          <button type="button" class="icon-btn" id="reportNextBtn" aria-label="Período siguiente">→</button>
+        </div>
+      </div>
+      <div class="report-picker" id="reportPicker"></div>
+      <p class="form-hint" id="reportSub"></p>
+
+      <div class="report-cards" id="reportCards"></div>
+
+      <div class="month-top" id="reportMonthTop" aria-live="polite"></div>
+
+      <div class="report-cols">
+        <section>
+          <div class="report-h">Cierres del período</div>
+          <div class="report-list" id="reportList"></div>
+        </section>
+        <section>
+          <div class="report-h">Familias vendidas</div>
+          <div class="report-families" id="reportFamilies"></div>
+          <div class="report-h" style="margin-top:12px">Productos más vendidos</div>
+          <div class="report-products" id="reportProducts"></div>
+        </section>
+      </div>
+
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-ghost" id="reportsExampleBtn">📊 Cargar ejemplo (demo)</button>
+        <button type="button" class="btn btn-ghost" id="reportsClearExampleBtn" hidden>Quitar ejemplos</button>
+        <button type="button" class="btn btn-ghost" id="reportsPrintBtn">🖨 Imprimir reporte</button>
+        <button type="button" class="btn btn-gold" id="reportsCloseBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: COMPRAS DEL TURNO (insumos / gastos)
+     ============================================================ -->
+<div class="modal" id="purchasesModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="purchasesTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Gastos del turno</span><h3 id="purchasesTitle">Compras del turno</h3></div>
+      <button type="button" class="icon-btn" id="purchasesCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <p class="form-hint">Registra lo que compres durante el turno (insumos, bebidas, etc.) con su costo. Las compras pagadas en <b>efectivo</b> se descuentan del efectivo en caja; las pagadas por transferencia quedan registradas pero no cambian el efectivo físico. Al cerrar caja aparecen en el cierre y en su detalle.</p>
+      <form id="purchaseForm" class="purchase-form" autocomplete="off">
+        <label class="pf-desc">¿Qué se compró?
+          <input id="purchaseDesc" type="text" maxlength="60" placeholder="Ej: Pan, tomate…" required>
+        </label>
+        <label>Costo
+          <div class="money-input"><span>$</span><input id="purchaseAmount" type="text" inputmode="numeric" placeholder="0" required autocomplete="off"></div>
+        </label>
+        <label>¿Con qué se pagó?
+          <select id="purchaseMethod">
+            <option value="Efectivo">💵 Efectivo (sale de caja)</option>
+            <option value="Transferencia">📲 Transferencia</option>
+          </select>
+        </label>
+        <label class="pf-note">Nota / proveedor
+          <input id="purchaseNote" type="text" maxlength="60" placeholder="Opcional" autocomplete="off">
+        </label>
+        <div class="pf-actions">
+          <button type="submit" class="btn btn-gold btn-sm" id="purchaseAddBtn">＋ Agregar compra</button>
+        </div>
+      </form>
+      <p class="form-msg" id="purchaseMsg" role="status"></p>
+      <div class="purchase-list" id="purchasesList"></div>
+      <div class="purchase-total" id="purchasesTotals"></div>
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-ghost" id="purchasesCloseBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: FACTURAS DEL TURNO / DEL CIERRE (ver y reimprimir)
+     ============================================================ -->
+<div class="modal" id="invoicesModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="invListTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker" id="invListKicker">Facturas</span><h3 id="invListTitle">Facturas del turno</h3></div>
+      <button type="button" class="icon-btn" id="invListCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <p class="form-hint" id="invListSummary"></p>
+      <div class="invoice-list" id="invoiceList"></div>
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-ghost" id="invListCloseBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: ADMINISTRACIÓN DE LA CARTA (precios, productos, imágenes e ingredientes)
+     ============================================================ -->
+<div class="modal" id="productsModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="productsTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Administración · solo administrador</span><h3 id="productsTitle">Carta y productos</h3></div>
+      <button type="button" class="icon-btn" id="productsCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <div id="productsListView">
+        <p class="form-hint"><b>Edita la carta real del cliente:</b> cambia precios, nombres, descripciones, imágenes e ingredientes, o agrega productos nuevos con su foto. Los cambios se ven al instante en la <b>carta del cliente</b> de este navegador. Demo local: las imágenes se guardan en este navegador.</p>
+        <div class="panel-modal-actions products-toolbar">
+          <button type="button" class="btn btn-gold btn-sm" id="productAddBtn">＋ Agregar producto</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="productsResetAll">↺ Restaurar carta original</button>
+          <span class="form-msg" id="productsMsg" role="status" style="margin-top:0"></span>
+        </div>
+        <p class="form-hint" id="productsSummary"></p>
+        <div class="products-list" id="productsList"></div>
+        <div class="panel-modal-actions">
+          <a class="btn btn-ghost" href="cliente.html?mesa=4" target="_blank" rel="noopener">👁 Ver carta del cliente</a>
+          <button type="button" class="btn btn-gold" id="productsCloseBtn">Cerrar</button>
+        </div>
+      </div>
+
+      <div id="productFormView" hidden>
+        <form id="productForm" class="product-form" autocomplete="off" novalidate>
+          <div class="pf-grid">
+            <label class="pf-name">Nombre del producto
+              <input id="pfName" type="text" maxlength="40" required placeholder="Ej: Smash BBQ">
+            </label>
+            <label>Precio (COP)
+              <div class="money-input"><span>$</span><input id="pfPrice" type="text" inputmode="numeric" required placeholder="0" autocomplete="off"></div>
+            </label>
+            <label>Categoría en la carta
+              <select id="pfGroup">
+                <option value="smash">Hamburguesa Smash (plato principal)</option>
+                <option value="rellenas">Hamburguesa Rellena (plato principal)</option>
+                <option value="retro">Menú Retro (plato principal)</option>
+                <option value="extras">Para agrandar (extras / papas)</option>
+                <option value="sodas">Bebida · Sodas</option>
+                <option value="gaseosas">Bebida · Gaseosas</option>
+              </select>
+            </label>
+            <label>Etiqueta / badge
+              <input id="pfBadge" type="text" maxlength="40" placeholder="Ej: La original, Nuevo, Para compartir">
+            </label>
+          </div>
+          <label>Descripción
+            <textarea id="pfDesc" rows="2" maxlength="300" placeholder="Cuéntale al cliente qué lleva…"></textarea>
+          </label>
+
+          <div class="pf-ing-block">
+            <div class="pf-label">Ingredientes <small>Se muestran en la carta del cliente y actualizan los filtros de cerdo, lácteos y picante.</small></div>
+            <div class="pf-ingredients" id="pfIngredients"></div>
+            <div class="pf-ing-add">
+              <input id="pfNewIng" type="text" maxlength="60" placeholder="Ej: Queso cheddar, tocineta…" aria-label="Nuevo ingrediente">
+              <button type="button" class="btn btn-ghost btn-sm" id="pfAddIngBtn">＋ Agregar ingrediente</button>
+            </div>
+            <p class="form-msg" id="pfIngMsg" role="status"></p>
+          </div>
+
+          <div class="pf-dish-only" id="pfDishFacts">
+            <div class="pf-grid pf-grid-3">
+              <label>¿Para cuántos?
+                <input id="pfPortion" type="text" maxlength="30" placeholder="Ej: 1 persona, Para compartir">
+              </label>
+              <label>¿Cuánto tarda?
+                <input id="pfTime" type="text" maxlength="20" placeholder="Ej: 10–15 min">
+              </label>
+              <label>¿Qué tomo? (maridaje)
+                <select id="pfPair"><option value="">Sin bebida sugerida</option></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="pf-img-block">
+            <div class="pf-label">Imagen del producto</div>
+            <div class="pf-img-row">
+              <div class="pf-img-preview" id="pfImgPreviewWrap"><img id="pfImgPreview" alt="Vista previa del producto"><span id="pfImgEmpty">Sin imagen</span></div>
+              <div class="pf-img-controls">
+                <label class="btn btn-ghost btn-sm pf-file-btn">📷 Subir imagen<input id="pfImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+                <button type="button" class="btn btn-ghost btn-sm" id="pfImageClear" hidden>Quitar imagen</button>
+                <p class="form-hint" id="pfImgHint">JPG, PNG o WEBP. La foto se ajusta y se guarda en este navegador.</p>
+                <p class="form-msg" id="pfImgMsg" role="status"></p>
+              </div>
+            </div>
+          </div>
+
+          <p class="form-error" id="productFormError" role="alert"></p>
+          <p class="form-msg" id="productFormMsg" role="status"></p>
+          <div class="panel-modal-actions pf-actions">
+            <button type="button" class="btn btn-danger btn-sm" id="pfDelete" hidden>🗑 Eliminar producto</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="pfRestore" hidden>↺ Restaurar original</button>
+            <span class="pf-actions-spacer"></span>
+            <button type="button" class="btn btn-ghost" id="pfCancelBtn">Cancelar</button>
+            <button type="submit" class="btn btn-gold" id="pfSaveBtn">Guardar producto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL DE IMPRESIÓN (ticket, comanda, cuenta, factura, cierre e inventario)
+     Es hijo directo de body para que @media print muestre solo esto.
+     ============================================================ -->
+<div class="modal" id="printModal" aria-hidden="true">
+  <div class="print-window is-ticket" id="printWindow" role="dialog" aria-modal="true" aria-labelledby="printTitle">
+    <div class="ticket-topbar no-print">
+      <span id="printTitle">Vista previa</span>
+      <button type="button" id="printCloseX">Cerrar ×</button>
+    </div>
+    <div class="ticket-paper print-paper" id="printPaper"></div>
+    <div class="ticket-cta no-print">
+      <button type="button" class="btn-print" id="printNow">🖨 Imprimir</button>
+      <p class="hint" id="printHint"></p>
+    </div>
+  </div>
+</div>
+
+<script src="demo-shared.js"></script>
+<script src="cajero.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+/* Retro Bull · Cocina — DEMO LOCAL (sin servidor) */
+(function(){
+  'use strict';
+
+  var S = window.RBDemoStore;
+  if(!S){ console.error('RBDemoStore no cargó'); return; }
+  var esc = S.esc;
+  var $ = function(sel){ return document.querySelector(sel); };
+
+  var latest = [];
+  var prevCocina = new Set();
+  var firstLoad = true;
+  var alertTimer = null;
+
+  function setText(id, val){
+    var el = document.getElementById(id);
+    if(el) el.textContent = val;
+  }
+  function showAlert(text){
+    var el = $('#kitchenAlert');
+    if(!el) return;
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(alertTimer);
+    alertTimer = setTimeout(function(){ el.classList.remove('show'); }, 4200);
+  }
+
+  function isDrinkItem(it){
+    var id = String(it && it.id || '');
+    if(S.isDrinkProduct) return S.isDrinkProduct(id);
+    var cat = S.CATALOG;
+    for(var i = 0; i < cat.length; i++){
+      if(cat[i].id === id) return cat[i].cat === 'Sodas' || cat[i].cat === 'Gaseosas';
+    }
+    return /^(soda|gas)-/.test(id);
+  }
+
+  function kcardHtml(o){
+    var st = S.statusInfo(o.status);
+    var allItems = o.items || [];
+    var foods = allItems.filter(function(it){ return !isDrinkItem(it); });
+    var hiddenDrinks = allItems.length - foods.length;
+    var items = foods.map(function(it){
+      var tags = '';
+      if(it.guest) tags += '<span class="k-tag guest">Para: ' + esc(it.guest) + '</span>';
+      if(it.note) tags += '<span class="k-tag note">⚠ ' + esc(it.note) + '</span>';
+      return '<div class="k-item">' +
+        '<span class="k-qty">' + esc(it.qty) + '×</span>' +
+        '<div><div class="k-name">' + esc(it.name) + '</div>' +
+        (tags ? '<div class="k-tags">' + tags + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    if(!items) items = '<div class="kmeta">Solo bebidas: no hay alimentos para preparar en cocina.</div>';
+    var drinksNote = hiddenDrinks > 0 ? '<div class="kmeta">Cocina solo ve alimentos · ' + hiddenDrinks + ' bebida' + (hiddenDrinks === 1 ? '' : 's') + ' no incluida' + (hiddenDrinks === 1 ? '' : 's') + '.</div>' : '';
+
+    var action = (o.status === 'listo')
+      ? '<button type="button" class="btn btn-ghost btn-sm" data-act="volver" data-id="' + esc(o.id) + '">↩ Volver a cocina</button>'
+      : '<button type="button" class="btn btn-green btn-sm" data-act="listo" data-id="' + esc(o.id) + '">✓ Marcar listo</button>';
+
+    return '<article class="kcard is-' + st.cls + '" data-id="' + esc(o.id) + '">' +
+      '<div class="kcard-head">' +
+        '<div>' +
+          '<div class="kcard-code">' + esc(S.shortId(o.id)) + '</div>' +
+          '<div class="kcard-mode">' + S.modeIcon(o) + ' ' + esc(S.modeLabel(o)) + '</div>' +
+          '<div class="kcard-time">' + esc(S.fmtTime(o.createdAt)) + ' · ' + esc(S.elapsed(o.createdAt)) + '</div>' +
+        '</div>' +
+        '<span class="status-pill ' + st.cls + '">' + esc(st.label) + '</span>' +
+      '</div>' +
+      '<div class="kcard-items">' + items + '</div>' + drinksNote +
+      '<div class="kcard-foot">' + action + '</div>' +
+    '</article>';
+  }
+
+  function render(list){
+    latest = list;
+    var cocina = list.filter(function(o){ return o.status === 'cocina'; })
+      .sort(function(a, b){ return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(); });
+    var listos = list.filter(function(o){ return o.status === 'listo'; })
+      .sort(function(a, b){ return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime(); });
+
+    setText('countCocina', cocina.length);
+    setText('countListos', listos.length);
+
+    var pendingEl = $('#pendingCards'), readyEl = $('#readyCards');
+    if(pendingEl){
+      pendingEl.innerHTML = cocina.length
+        ? cocina.map(kcardHtml).join('')
+        : '<div class="kempty"><b>No hay comandas en cocina</b>Cuando en Caja acepten un pedido y pulsen “Enviar a cocina”, aparecerá aquí automáticamente.</div>';
+    }
+    if(readyEl){
+      readyEl.innerHTML = listos.length
+        ? listos.map(kcardHtml).join('')
+        : '<div class="kempty"><b>Aún no hay pedidos listos</b>Cuando marques “Listo” una comanda, quedará aquí para que Caja lo entregue.</div>';
+    }
+    document.title = (cocina.length ? '(' + cocina.length + ') Comandas · ' : '') + 'Cocina — Retro Bull (DEMO)';
+  }
+
+  function updateClock(){
+    var el = $('#clock');
+    if(!el) return;
+    try{
+      el.textContent = new Date().toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:true }).replace(/\s+/g, ' ');
+    }catch(err){}
+  }
+
+  function init(){
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(function(){ if(latest) render(latest); }, 30000);
+
+    var grid = $('.kitchen-grid');
+    if(grid){
+      grid.addEventListener('click', function(e){
+        var btn = e.target.closest('button[data-act]');
+        if(!btn) return;
+        var id = btn.dataset.id, act = btn.dataset.act;
+        if(!id || !S.get(id)) return;
+        if(act === 'listo') S.update(id, { status:'listo' });
+        else if(act === 'volver') S.update(id, { status:'cocina' });
+      });
+    }
+
+    S.subscribe(function(list){
+      var cocinaNow = new Set(list.filter(function(o){ return o.status === 'cocina'; }).map(function(o){ return o.id; }));
+      var nuevas = [];
+      cocinaNow.forEach(function(id){ if(!prevCocina.has(id)) nuevas.push(id); });
+      prevCocina = cocinaNow;
+      render(list);
+      if(!firstLoad && nuevas.length){
+        S.beep(2);
+        var o = S.get(nuevas[0]);
+        if(o) showAlert('🔥 Nueva comanda ' + S.shortId(o.id) + ' · ' + S.modeLabel(o));
+      }
+      firstLoad = false;
+    });
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

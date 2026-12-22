@@ -1,0 +1,63 @@
+/* Elementos de la DEMO dentro de la carta del cliente */
+.demo-ribbon{
+  background:#070504;border-bottom:1px solid rgba(255,194,74,.35);color:#fff4dc;
+  font-family:'Rubik',Arial,sans-serif;font-size:11px;line-height:1.3;
+  display:flex;align-items:center;justify-content:center;gap:7px 14px;flex-wrap:wrap;
+  padding:8px 14px;position:relative;z-index:40;
+}
+.demo-ribbon b{
+  font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#ffc24a;
+  background:rgba(255,194,74,.12);border:1px solid rgba(255,194,74,.45);
+  border-radius:999px;padding:4px 9px;font-weight:800;white-space:nowrap;
+}
+.demo-ribbon span{color:#c9b9a4;font-size:10.5px}
+.demo-ribbon nav{display:flex;gap:7px 10px;flex-wrap:wrap;justify-content:center}
+.demo-ribbon a{color:#ffc24a;font-weight:700;text-decoration:underline;text-underline-offset:2px;font-size:10.5px}
+.demo-ribbon a:hover{color:#fff4dc}
+.demo-ribbon .demo-qr-badge{
+  display:inline-flex;align-items:center;gap:4px;background:rgba(255,194,74,.12);
+  border:1px solid rgba(255,194,74,.45);color:#fff4dc;border-radius:999px;
+  padding:4px 9px;font-family:'Rubik',Arial,sans-serif;font-size:9.5px;font-weight:700;
+  line-height:1.1;white-space:nowrap;
+}
+.demo-ribbon .demo-qr-badge b{
+  background:none;border:0;padding:0;border-radius:0;font-size:9.5px;
+  letter-spacing:.02em;color:#ffc24a;text-transform:none;font-weight:800;
+}
+@media (max-width:760px){
+  .demo-ribbon{padding:7px 10px;gap:5px 10px}
+  .demo-ribbon span{display:none}
+  .demo-ribbon a{font-size:10px}
+}
+
+/* ===== Móvil: toques más fáciles en la carta del cliente ===== */
+@media screen and (max-width:760px){
+  .demo-ribbon{padding:6px 10px;gap:4px 9px}
+  .demo-ribbon a{padding:5px 2px;font-size:10px}
+  .filter-chip{min-height:40px;padding:9px 13px;font-size:10.5px}
+  .filter-clear{min-height:40px}
+  .panel-add,.send-btn,.card-add,.drink-add{min-height:44px}
+  .drink-add{width:34px;height:34px}
+  .swipe-hint,.arrow,.to-top{min-height:42px}
+  .group-toggle{padding:11px 12px;font-size:11.5px}
+  .modes label{padding:12px 11px;min-height:44px}
+  .checkout input[type="text"],.checkout input[type="tel"],.checkout select{min-height:44px;font-size:13px}
+  .line-field .obs{min-height:42px}
+  .cart-bar{padding:10px 10px 10px 16px;min-height:52px}
+  .cart-close{width:40px;height:40px}
+}
+
+/* ===== Correo del cliente y promociones ===== */
+.email-field{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.email-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.email-label b{color:var(--cream);font-weight:700}
+.email-field input{width:100%;background:#0a0705;border:1px solid rgba(255,244,220,.16);border-radius:10px;color:var(--cream);padding:11px 12px;font-family:var(--body);font-size:13px;line-height:1.2}
+.email-field input::placeholder{color:#8d7a68}
+.email-field input:focus{outline:none;border-color:rgba(255,194,74,.65)}
+.email-field small{font-size:10.5px;color:var(--muted);line-height:1.45}
+.promo-check{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:11px;line-height:1.45;color:var(--muted);cursor:pointer}
+.promo-check input{accent-color:var(--gold);margin-top:2px;flex:0 0 auto}
+
+/* ===== Carta editable: extras con imagen y bebidas con miniatura ===== */
+.extras-wrap{display:flex;flex-direction:column;gap:18px}
+.drink-thumb{width:28px;height:28px;border-radius:7px;object-fit:cover;flex:0 0 28px;border:1px solid rgba(255,194,74,.25);background:#1a0f0a}

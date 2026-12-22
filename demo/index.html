@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inducción — Demo Carta Viva · Retro Bull</title>
+<meta name="theme-color" content="#0b0806">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="panel.css?v=18">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" aria-label="Retro Bull · inducción demo">
+      <img src="assets/logo.png" alt="Retro Bull">
+      <span class="brand-tag">Carta Viva</span>
+    </a>
+    <span class="demo-pill">Demo</span>
+    <nav class="topnav" aria-label="Pantallas de la demo">
+      <a href="#roles">Roles</a>
+      <a href="#cliente">Cliente</a>
+      <a href="#caja">Caja</a>
+      <a href="#cocina">Cocina</a>
+      <a href="#induccion">Inducción</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hub-hero">
+    <span class="eyebrow">Inducción · Demo Carta Viva · Retro Bull · 22 dic 2026</span>
+    <h1>Carta Viva <em>Retro Bull</em></h1>
+    <p>Así funciona el sistema completo: el <b>cliente</b> pide desde su celular viendo solo la carta, el pedido le suena al <b>cajero</b>, el cajero imprime la <b>comanda de cocina</b> (solo alimentos, sin bebidas), cobra con <b>descuento, pago mixto o dividiendo la cuenta</b>, registra <b>compras del turno</b> y hace el <b>cierre</b> con facturas, inventario y reportes. En <b>cocina</b> solo se ven las comandas.</p>
+  </section>
+
+  <section class="hub-grid" id="roles" aria-label="Enlaces por rol">
+    <div class="hub-box">
+      <h3>🔗 Enlaces por rol (para probar en el celular)</h3>
+      <ul class="plain">
+        <li><b>Cliente (solo menú):</b> <code>cliente.html?mesa=4</code> — no muestra enlaces a Caja ni a Cocina. También funciona sin mesa: <code>cliente.html</code> (para llevar / domicilio).</li>
+        <li><b>Cajero / Administrador:</b> <code>cajero.html</code> — pide usuario y clave.</li>
+        <li><b>Cocina (solo comandas):</b> <code>cocina.html</code> — no muestra enlaces a Caja.</li>
+      </ul>
+      <p class="demo-warn"><b>Cómo probar desde el celular:</b> abre este hub en el navegador del celular y entra a las tres pantallas en <b>pestañas del mismo navegador</b>. Los pedidos se comparten entre pestañas del mismo navegador/equipo. <b>Entre celulares distintos no se comparten</b> (cada uno guarda su propia demo en este navegador): para conectar varios equipos hace falta un servidor. En un solo celular puedes hacer toda la inducción: Cliente → Caja → Cocina.</p>
+    </div>
+    <div class="hub-box">
+      <h3>👥 Usuarios de la demo (Caja)</h3>
+      <ul class="plain">
+        <li><b>Administrador:</b> <code>admin</code> / <code>RetroBull2026</code> — todo, descuentos, anular/reabrir, usuarios, <b>🍔 Productos</b> (precios, fotos, ingredientes y productos nuevos), ejemplos de reportes.</li>
+        <li><b>Mesero / Cajero:</b> <code>cajero1</code> / <code>Caja2026</code> — abre caja, acepta pedidos, envía a cocina, cobra, divide cuentas, compras, cierre, reportes (solo lectura) y cambia su clave. <b>No</b> aplica descuentos ni anula/reabre.</li>
+        <li>Al entrar a Caja siempre pide usuario y clave; luego la <b>base inicial</b> para dar cambios.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="hub-cards" aria-label="Pantallas de la demo">
+    <article class="hub-card" id="cliente">
+      <span class="hub-num">01 · CLIENTE</span>
+      <h2>Carta del cliente</h2>
+      <p>La carta que ve el consumidor. <b>Solo menú</b>: no tiene enlaces a Caja ni a Cocina. Los precios se muestran <b>sin el signo $</b> (solo números, ej. 22.900).</p>
+      <ul>
+        <li>Filtros “¿Qué no comes?”, ficha rápida, maridajes y “Para:” cuando piden en grupo</li>
+        <li>Carrito con observaciones, extras (papas) y bebidas</li>
+        <li>Al enviar pide <b>correo electrónico</b> y casilla opcional de promociones</li>
+        <li>Al enviar, el pedido aparece en Caja (en este mismo navegador)</li>
+      </ul>
+      <a class="btn btn-gold" href="cliente.html?mesa=4" target="_blank" rel="noopener">Abrir carta (QR Mesa 4)</a>
+      <a class="link-2" href="cliente.html" target="_blank" rel="noopener">Abrir sin mesa (para llevar / domicilio)</a>
+    </article>
+
+    <article class="hub-card" id="caja">
+      <span class="hub-num">02 · CAJERO / ADMINISTRADOR</span>
+      <h2>Caja</h2>
+      <p>La pantalla del mostrador. Pide <b>usuario y clave</b>, luego la <b>base inicial</b> y lleva el efectivo del turno.</p>
+      <ul>
+        <li>Usuarios: <code>admin</code> / <code>RetroBull2026</code> · <code>cajero1</code> / <code>Caja2026</code></li>
+        <li>Aceptar pedido → <b>comanda de cocina</b> (solo alimentos, sin bebidas ni precios). <b>Cuenta de mesa</b> con todos los productos y total</li>
+        <li>Cobro: descuento (solo admin), pago <b>efectivo / transferencia / mixto</b> y <b>dividir cuenta</b> asignando productos a cada persona, agregando más personas con <b>＋ Agregar otro</b> y sumando el resto automáticamente (ej. Ana paga $15.000 → a Luis se le suma el resto)</li>
+        <li><b>Compras del turno</b>: las de efectivo bajan el efectivo en caja</li>
+        <li><b>Cierre de caja</b> con conteo, diferencia, facturas, productos y reimpresión</li>
+        <li><b>Reportes</b> por Día / Semana / Mes / Año / Todo con calendario y tarjeta del <b>🏆 producto más vendido del mes</b></li>
+        <li><b>📧 Correos</b>: avisos al cliente cuando el pedido está listo o fue enviado (demo con <code>mailto:</code>) y suscriptores de promociones</li>
+        <li><b>🍔 Productos (solo admin):</b> cambia precios, nombres, fotos e ingredientes, y agrega productos nuevos con imagen que aparecen en la carta del cliente</li>
+        <li>Vista <b>móvil</b> para mesero, administrador, cocina y cliente</li>
+      </ul>
+      <a class="btn btn-gold" href="cajero.html">Abrir Caja</a>
+    </article>
+
+    <article class="hub-card" id="cocina">
+      <span class="hub-num">03 · COCINA</span>
+      <h2>Cocina</h2>
+      <p>Pantalla para la cocina (celular, tablet o PC). <b>Solo comandas</b>: no tiene enlaces a Caja.</p>
+      <ul>
+        <li>Columnas “En cocina” y “Listos”</li>
+        <li>Solo alimentos, con “Para:” y observaciones resaltadas</li>
+        <li>“Marcar listo” y “Volver a cocina”</li>
+        <li>Al marcar listo se genera el aviso por correo para el cliente</li>
+      </ul>
+      <a class="btn btn-gold" href="cocina.html">Abrir Cocina</a>
+    </article>
+  </section>
+
+  <section class="hub-grid" id="induccion">
+    <div class="hub-box">
+      <h3>Inducción paso a paso (en un mismo celular o computador)</h3>
+      <ol>
+        <li><span><b>Prepara la caja:</b> abre <b>Caja</b> (<code>admin</code> / <code>RetroBull2026</code>), escribe una base inicial (ej. $100.000) y pulsa <b>Abrir caja</b>. Deja Caja abierta en una pestaña.</span></li>
+        <li><span><b>Cliente:</b> abre la <b>Carta cliente (QR Mesa 4)</b> en otra pestaña (o pulsa <b>＋ Simular pedido</b> en Caja). Agrega productos, escribe observaciones, activa “¿Piden en grupo?” si quieres, escribe tu correo y envía.</span></li>
+        <li><span><b>Cajero acepta:</b> vuelve a Caja: suena el pedido nuevo. Pulsa <b>Aceptar pedido</b> (se abre la comanda de cocina), revisa <b>🧾 Cuenta</b> y luego <b>Enviar a cocina</b>.</span></li>
+        <li><span><b>Cocina:</b> abre <b>Cocina</b> en otra pestaña: aparece la comanda solo con alimentos. Pulsa <b>Marcar listo</b> y vuelve a Caja: el pedido está <b>Listo</b> y se generó el correo de aviso (míralo en <b>📧 Correos</b>).</span></li>
+        <li><span><b>Cobrar:</b> en Caja pulsa <b>💳 Cobrar y entregar</b>. Prueba descuento, pago mixto o <b>Dividir cuenta</b>: asigna productos a Ana y Luis, o escribe $15.000 a Ana para que el resto se sume automáticamente a Luis. Cobra cada parte y entrega.</span></li>
+        <li><span><b>Compras y cierre:</b> registra una compra en <b>🛒 Compras</b> (en efectivo baja la caja), mira <b>📦 Inventario</b>, pulsa <b>Cerrar caja</b> y revisa <b>📈 Reportes</b> (carga ejemplos si quieres ver el producto más vendido del mes).</span></li>
+        <li><span><b>Admin extra:</b> entra a <b>🍔 Productos</b>, cambia un precio o sube una foto y agrega un producto nuevo; mira cómo cambia la carta del cliente al instante.</span></li>
+      </ol>
+    </div>
+
+    <div class="hub-box">
+      <h3>Importante de esta demo</h3>
+      <ul class="plain">
+        <li><b>Sin servidor:</b> pedidos, usuarios, caja, cierres y cambios de carta se guardan en <code>localStorage</code> de este navegador. Funciona entre pestañas del mismo navegador/equipo; <b>no sincroniza entre celulares distintos</b>.</li>
+        <li><b>Enlaces:</b> el cliente solo ve la carta; Cocina no tiene enlace a Caja. La seguridad real de roles y contraseñas requiere backend.</li>
+        <li><b>Impresión:</b> botón “Imprimir” abre el diálogo del navegador (cualquier impresora instalada o Guardar como PDF). La app no imprime sola.</li>
+        <li><b>Correos:</b> los avisos se generan y abren con <code>mailto:</code>; no se envían solos. En producción se envían con un servicio de email desde el servidor.</li>
+        <li><b>Pagos:</b> no cobra dinero real; los pagos son registros de demo.</li>
+        <li><b>Inventario:</b> es salida del turno (unidades vendidas); no controla stock físico, entradas ni mermas.</li>
+        <li><b>Reiniciar demo</b> (en Caja) borra pedidos, usuarios, turno, cierres, correos y cambios de carta.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="hub-foot">
+    <span>Retro Bull · Burger &amp; Grill · Bello</span>
+    <span>Demo Carta Viva · sin servidor · 22 dic 2026</span>
+  </div>
+</main>
+
+</body>
+</html>

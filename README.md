@@ -9,3 +9,16 @@ Sitio web oficial de **Retro Bull, Burger & Grill** — la smash más rápida de
 - Domicilios por inDrive, entrega en portería de conjuntos y unidades privadas.
 
 Hecho en Bello, Antioquia.
+
+## Demo Carta Viva (para probar en el celular)
+
+Demo funcional local (cliente + caja + cocina) publicada en:
+
+- Inducción y enlaces por rol: https://abejorralfonda-hash.github.io/Retro-Bull/demo/
+- Carta del cliente (solo menú, sin enlaces a Caja ni Cocina): https://abejorralfonda-hash.github.io/Retro-Bull/demo/cliente.html?mesa=4
+- Caja: https://abejorralfonda-hash.github.io/Retro-Bull/demo/cajero.html
+- Cocina (solo comandas): https://abejorralfonda-hash.github.io/Retro-Bull/demo/cocina.html
+
+Usuarios de demo en Caja: `admin` / `RetroBull2026` y `cajero1` / `Caja2026`.
+
+> Demo sin backend: los datos (pedidos, caja, cocina, carta editable) se guardan en el navegador del dispositivo. Las pantallas se comparten entre pestañas del mismo navegador; entre celulares distintos no se sincronizan.
