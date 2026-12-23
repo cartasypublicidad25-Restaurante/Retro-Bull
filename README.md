@@ -14,10 +14,10 @@ Hecho en Bello, Antioquia.
 
 Demo funcional local (cliente + caja + cocina) publicada en:
 
-- Inducción y enlaces por rol: https://abejorralfonda-hash.github.io/Retro-Bull/demo/
-- Carta del cliente (solo menú, sin enlaces a Caja ni Cocina): https://abejorralfonda-hash.github.io/Retro-Bull/demo/cliente.html?mesa=4
-- Caja: https://abejorralfonda-hash.github.io/Retro-Bull/demo/cajero.html
-- Cocina (solo comandas): https://abejorralfonda-hash.github.io/Retro-Bull/demo/cocina.html
+- Inducción y enlaces por rol: https://cartasypublicidad25-restaurante.github.io/Retro-Bull/demo/
+- Carta del cliente (solo menú, sin enlaces a Caja ni Cocina): https://cartasypublicidad25-restaurante.github.io/Retro-Bull/demo/cliente.html?mesa=4
+- Caja: https://cartasypublicidad25-restaurante.github.io/Retro-Bull/demo/cajero.html
+- Cocina (solo comandas): https://cartasypublicidad25-restaurante.github.io/Retro-Bull/demo/cocina.html
 
 El administrador puede cambiar productos/precios/fotos, logo, nombre del negocio, métodos de pago y cuentas o llaves bancarias desde **🍔 Productos** y **⚙️ Negocio**, y revisar la bitácora de solo lectura con fecha y hora en **📜 Historial** (solo admin). En **Cocina** hay historial de platos que salieron durante el día. El cajero solo vende y registra compras/gastos; no modifica configuración ni quita compras.
 
