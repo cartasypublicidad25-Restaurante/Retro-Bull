@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-pwa-app="Caja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Caja — Retro Bull (DEMO Carta Viva)</title>
 <meta name="theme-color" content="#0b0806">
+<meta name="description" content="Caja y mesero de Carta Viva (demo Retro Bull): pedidos, cobro, compras, cierre y reportes.">
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="panel.css?v=18">
+<link rel="manifest" href="manifest-caja.webmanifest">
+<link rel="apple-touch-icon" href="icons/caja-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caja">
+<meta name="application-name" content="Caja">
+<link rel="stylesheet" href="panel.css?v=19">
 </head>
 <body data-page="caja">
 
@@ -33,6 +41,7 @@
       <b>Datos de la demo:</b> <code>admin</code> / <code>RetroBull2026</code> · <code>cajero1</code> / <code>Caja2026</code>
       <span>En la versión real cada persona tiene su usuario y clave; aquí se guardan solo en este navegador.</span>
     </div>
+    <button type="button" class="pwa-install-btn pwa-gate-btn" data-install-app>📲 Instalar app de Caja</button>
     <a class="gate-link" href="index.html">← Volver al inicio de la demo</a>
   </div>
 </div>
@@ -89,6 +98,7 @@
         <a href="cajero.html" class="active" aria-current="page">Caja</a>
         <a href="cocina.html">Cocina</a>
       </nav>
+      <button type="button" class="pwa-install-btn pwa-top-btn" data-install-app>📲 Instalar app</button>
       <span class="clock" id="clock" aria-hidden="true"></span>
     </div>
   </header>
@@ -648,5 +658,6 @@
 
 <script src="demo-shared.js"></script>
 <script src="cajero.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

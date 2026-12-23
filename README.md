@@ -19,6 +19,8 @@ Demo funcional local (cliente + caja + cocina) publicada en:
 - Caja: https://abejorralfonda-hash.github.io/Retro-Bull/demo/cajero.html
 - Cocina (solo comandas): https://abejorralfonda-hash.github.io/Retro-Bull/demo/cocina.html
 
+**Caja y Cocina son instalables como app (PWA)** desde Chrome/Edge (`Instalar app`) o Safari (`Agregar al Dock` / `Agregar a pantalla de inicio`). La carta del cliente es solo link/QR (no se instala).
+
 Usuarios de demo en Caja: `admin` / `RetroBull2026` y `cajero1` / `Caja2026`.
 
 > Demo sin backend: los datos (pedidos, caja, cocina, carta editable) se guardan en el navegador del dispositivo. Las pantallas se comparten entre pestañas del mismo navegador; entre celulares distintos no se sincronizan.

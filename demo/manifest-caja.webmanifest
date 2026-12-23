@@ -1,0 +1,21 @@
+{
+  "name": "Carta Viva — Caja y Mesero (Demo Retro Bull)",
+  "short_name": "Caja",
+  "description": "Caja y mesero: pedidos en vivo, cobro, división de cuentas, compras, cierre y reportes. Demo local de Carta Viva.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "id": "./cajero.html",
+  "start_url": "./cajero.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b0806",
+  "theme_color": "#0b0806",
+  "categories": ["business", "food"],
+  "icons": [
+    { "src": "icons/caja-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/caja-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/caja-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

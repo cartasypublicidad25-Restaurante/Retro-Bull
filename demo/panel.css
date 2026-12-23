@@ -1105,3 +1105,32 @@ img{max-width:100%}
   .split-row-head{min-height:18px}
   .split-add-btn{min-height:46px;font-size:10px}
 }
+
+/* ===== App instalable (PWA) para Caja y Cocina ===== */
+.pwa-install-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;border:1px solid rgba(255,194,74,.55);background:rgba(255,194,74,.08);color:var(--gold);font-family:var(--body);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;line-height:1;padding:10px 13px;min-height:36px;cursor:pointer;white-space:nowrap;transition:.2s}
+.pwa-install-btn:hover{background:var(--gold);color:#1c0d05;border-color:var(--gold)}
+.pwa-install-btn[hidden]{display:none!important}
+.pwa-gate-btn{width:100%;margin-top:12px;min-height:44px;font-size:10px}
+.pwa-top-btn{flex:0 0 auto}
+.pwa-help{position:fixed;inset:0;z-index:9999;background:rgba(5,3,2,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px}
+.pwa-help[hidden]{display:none!important}
+.pwa-help-card{width:min(560px,100%);max-height:88vh;overflow:auto;background:linear-gradient(180deg,#1b130d,#100b08);border:1.5px solid rgba(255,194,74,.45);border-radius:24px;padding:20px 20px 18px;box-shadow:0 30px 80px rgba(0,0,0,.7);color:var(--cream)}
+.pwa-help-card h3{font-family:var(--head);font-size:30px;letter-spacing:.04em;text-transform:uppercase;color:var(--cream);font-weight:400;line-height:1;margin:0 0 10px}
+.pwa-help-card > p{font-size:12.5px;line-height:1.55;color:var(--muted);margin:0 0 9px}
+.pwa-help-card b{color:var(--cream)}
+.pwa-help-card ol{margin:0 0 12px 18px;display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.5;color:var(--muted)}
+.pwa-help-card ol b{color:var(--gold)}
+.pwa-help-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pwa-help-note{font-size:11px;line-height:1.5;color:var(--muted);border:1px dashed var(--line-soft);border-radius:11px;padding:9px 11px;margin-top:4px}
+@media screen and (max-width:760px){
+  .pwa-top-btn{padding:9px 11px;font-size:8.5px;min-height:38px}
+  .pwa-help{align-items:flex-end;padding:10px}
+  .pwa-help-card{border-radius:22px;padding:18px 16px 16px}
+  .pwa-help-actions .btn{flex:1 1 auto;min-height:44px}
+}
+@media all and (display-mode:standalone){
+  body{padding-top:env(safe-area-inset-top)}
+  .topbar{top:env(safe-area-inset-top)}
+  .gate{padding-top:max(28px, env(safe-area-inset-top));padding-bottom:max(28px, env(safe-area-inset-bottom))}
+  .pwa-help{padding-bottom:max(18px, env(safe-area-inset-bottom))}
+}

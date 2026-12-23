@@ -6,7 +6,7 @@
 <title>Inducción — Demo Carta Viva · Retro Bull</title>
 <meta name="theme-color" content="#0b0806">
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="panel.css?v=18">
+<link rel="stylesheet" href="panel.css?v=19">
 </head>
 <body>
 
@@ -39,10 +39,23 @@
       <h3>🔗 Enlaces por rol (para probar en el celular)</h3>
       <ul class="plain">
         <li><b>Cliente (solo menú):</b> <code>cliente.html?mesa=4</code> — no muestra enlaces a Caja ni a Cocina. También funciona sin mesa: <code>cliente.html</code> (para llevar / domicilio).</li>
-        <li><b>Cajero / Administrador:</b> <code>cajero.html</code> — pide usuario y clave.</li>
-        <li><b>Cocina (solo comandas):</b> <code>cocina.html</code> — no muestra enlaces a Caja.</li>
+        <li><b>Cajero / Administrador:</b> <code>cajero.html</code> — pide usuario y clave. <b>Instalable como app</b> (PWA).</li>
+        <li><b>Cocina (solo comandas):</b> <code>cocina.html</code> — no muestra enlaces a Caja. <b>Instalable como app</b> (PWA).</li>
+        <li><b>Cliente:</b> solo link/QR. No tiene app ni botón de instalación.</li>
       </ul>
       <p class="demo-warn"><b>Cómo probar desde el celular:</b> abre este hub en el navegador del celular y entra a las tres pantallas en <b>pestañas del mismo navegador</b>. Los pedidos se comparten entre pestañas del mismo navegador/equipo. <b>Entre celulares distintos no se comparten</b> (cada uno guarda su propia demo en este navegador): para conectar varios equipos hace falta un servidor. En un solo celular puedes hacer toda la inducción: Cliente → Caja → Cocina.</p>
+    </div>
+    <div class="hub-box">
+      <h3>📲 Instalar Caja y Cocina como app</h3>
+      <p class="form-hint" style="margin-bottom:8px">Entra a <a href="cajero.html" style="color:var(--gold);text-decoration:underline">Caja</a> o <a href="cocina.html" style="color:var(--gold);text-decoration:underline">Cocina</a> y pulsa <b>“📲 Instalar app”</b>. La app queda con su propio ícono y se abre en pantalla completa.</p>
+      <ul class="plain">
+        <li><b>Mac (Chrome o Edge):</b> pulsa el ícono de instalar en la barra de direcciones o el botón de la página y elige <b>Instalar</b>. Queda en Launchpad/Spotlight.</li>
+        <li><b>Mac (Safari):</b> menú <b>Archivo → Agregar al Dock</b>.</li>
+        <li><b>Android (Chrome):</b> menú <b>⋮ → Instalar app</b> (o “Agregar a pantalla principal”).</li>
+        <li><b>iPhone/iPad (Safari):</b> <b>Compartir → Agregar a pantalla de inicio</b>.</li>
+        <li><b>Cliente:</b> no se instala; se comparte el link o el QR y se abre en el navegador.</li>
+      </ul>
+      <p class="form-hint" style="margin-top:8px">Las apps instaladas necesitan HTTPS (este sitio ya lo tiene). La primera vez que las abras con internet quedarán cacheadas para abrir más rápido.</p>
     </div>
     <div class="hub-box">
       <h3>👥 Usuarios de la demo (Caja)</h3>

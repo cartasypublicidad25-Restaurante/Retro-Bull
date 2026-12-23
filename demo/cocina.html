@@ -1,12 +1,20 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-pwa-app="Cocina">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina — Retro Bull (DEMO Carta Viva)</title>
 <meta name="theme-color" content="#0b0806">
+<meta name="description" content="Pantalla de cocina de Carta Viva (demo Retro Bull): comandas en vivo, solo alimentos.">
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="panel.css?v=18">
+<link rel="manifest" href="manifest-cocina.webmanifest">
+<link rel="apple-touch-icon" href="icons/cocina-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cocina">
+<meta name="application-name" content="Cocina">
+<link rel="stylesheet" href="panel.css?v=19">
 </head>
 <body data-page="cocina">
 
@@ -18,6 +26,7 @@
     </div>
     <span class="demo-pill">Solo comandas</span>
     <span class="clock" id="clock" aria-hidden="true" style="margin-left:auto"></span>
+    <button type="button" class="pwa-install-btn pwa-top-btn" data-install-app>📲 Instalar app</button>
   </div>
 </header>
 
@@ -59,5 +68,6 @@
 
 <script src="demo-shared.js"></script>
 <script src="cocina.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

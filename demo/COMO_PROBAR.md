@@ -130,6 +130,17 @@ Los guiones completos y las portadas (`PORTADAS/`) están en `GUIONES.md`. Son p
 9. **Permisos:** cajero/mesero no ve el botón ni puede abrir el modal o guardar productos (solo administrador). “Reiniciar demo” borra los cambios y vuelve a la carta original.
 10. **Límite de la demo:** los productos, precios e imágenes se guardan solo en `localStorage` de este navegador (no se sincroniza con otros equipos). En producción van en el servidor/base de datos y las imágenes en almacenamiento (S3, Cloudinary, etc.).
 
+## App instalable (PWA): Caja y Cocina (cliente NO se instala)
+- **Caja (admin / mesero)** y **Cocina** se pueden instalar como aplicación (PWA) en Mac, Windows, Android, iPhone/iPad:
+  - **Mac Chrome/Edge:** abre `cajero.html` o `cocina.html` y pulsa **“📲 Instalar app”** en la pantalla de login/topbar (o el ícono de instalar en la barra de direcciones) → **Instalar**. Queda con ícono propio en Launchpad/Spotlight y se abre en ventana completa sin barra del navegador.
+  - **Mac Safari:** menú **Archivo → Agregar al Dock…**.
+  - **Android Chrome:** menú **⋮ → Instalar app** (o “Agregar a pantalla principal”).
+  - **iPhone/iPad Safari:** **Compartir → Agregar a pantalla de inicio**.
+- **Cliente:** sigue siendo solo **link o QR**; su página no tiene manifest, service worker ni botón de instalación. Se abre en el navegador y ya.
+- **Archivos PWA:** `manifest-caja.webmanifest`, `manifest-cocina.webmanifest` (separados: “Caja” y “Cocina” con íconos propios), `sw.js` (service worker con caché de la pantalla del personal), `pwa.js` (registro del service worker + botón de instalación + ayuda si el navegador no muestra el aviso nativo), `icons/caja-*.png` y `icons/cocina-*.png`.
+- **Alcance real de la demo:** la app instalada guarda los datos en `localStorage` del mismo navegador/equipo (comparte datos con las pestañas de ese navegador, no con otros equipos). El service worker cachea el shell para abrir rápido y permitir carga básica sin internet, pero **los pedidos entre dispositivos, correos reales, seguridad y facturación requieren backend**. En producción la PWA apunta a un servidor HTTPS.
+- **Requisitos:** HTTPS (GitHub Pages ya lo tiene) o `localhost`/`127.0.0.1` para probar. Si se instala, el ícono “Caja” abre directo el login de Caja; “Cocina” abre directo la pantalla de cocina.
+
 ## Correos a clientes y promociones (reemplaza WhatsApp)
 - Al enviar el pedido, la carta pide **correo electrónico (obligatorio)** y ofrece una casilla opcional: “Quiero recibir promociones y novedades de Retro Bull por correo”.
 - Cuando un pedido pasa a **Listo** (lo marca Cocina o se actualiza el estado), se genera automáticamente un correo para el cliente:
