@@ -38,6 +38,7 @@
   var productForm = { editingId:null, isCustom:false, imageData:'' };
   var productDeleteArmed = false, productDeleteTimer = null;
   var productResetArmed = false, productResetTimer = null;
+  var settingsForm = { logoData:'', accounts:[], resetArmed:false, resetTimer:null };
 
   // ===== Formatos / utilidades =====
   function onlyDigits(s){ return String(s == null ? '' : s).replace(/[^\d]/g, ''); }
@@ -64,6 +65,20 @@
     return ['nuevo','aceptado','cocina','listo'].indexOf(o.status) >= 0;
   }
   function isAdmin(){ return !!(currentUser && currentUser.role === 'admin'); }
+  function brandInfo(){
+    try{
+      if(S.getSettings) return S.getSettings();
+    }catch(err){}
+    return { name:'Retro Bull', tagline:'Burger & Grill', address:'Cra. 54 # 33-44, Barrio Obrero, Bello', whatsapp:'312 635 7425', logo:'' };
+  }
+  function applyBusinessSettings(){
+    var st = brandInfo();
+    var logo = st.logo || 'assets/logo.png';
+    $$('.gate-logo, .topbar .brand img').forEach(function(img){ img.src = logo; img.alt = st.name; });
+    $$('.topbar .brand').forEach(function(a){ a.setAttribute('aria-label', st.name + ' · inicio demo'); });
+    var gateEyebrow = document.querySelector('#openGate .eyebrow');
+    if(gateEyebrow) gateEyebrow.textContent = 'Caja · ' + st.name;
+  }
   function adminOnlyMessage(){
     showAlert('🔒 Solo el administrador puede anular, reabrir o modificar facturas y descuentos.');
   }
@@ -101,7 +116,7 @@
     syncBodyScroll();
   }
   function closeAllModalsExceptPrint(){
-    ['#closeModal','#inventoryModal','#purchasesModal','#usersModal','#payModal','#invoicesModal','#reportsModal','#emailsModal','#productsModal'].forEach(function(id){
+    ['#closeModal','#inventoryModal','#purchasesModal','#usersModal','#payModal','#invoicesModal','#reportsModal','#emailsModal','#productsModal','#settingsModal'].forEach(function(id){
       var el = $(id);
       if(el && el.classList.contains('show')) closeModalEl(el);
     });
@@ -275,7 +290,7 @@
     setText('statEntregados', entregados);
     var cardNuevo = document.getElementById('statNuevoCard');
     if(cardNuevo) cardNuevo.classList.toggle('is-live', nuevos > 0);
-    document.title = (nuevos ? '(' + nuevos + ') ' + (nuevos === 1 ? 'Nuevo' : 'Nuevos') + ' · ' : '') + 'Caja — Retro Bull (DEMO)';
+    document.title = (nuevos ? '(' + nuevos + ') ' + (nuevos === 1 ? 'Nuevo' : 'Nuevos') + ' · ' : '') + 'Caja — ' + brandInfo().name + ' (DEMO)';
   }
 
   function renderUserLabels(){
@@ -286,6 +301,8 @@
     if(btn) btn.textContent = currentUser.role === 'admin' ? 'Usuarios y claves' : 'Cambiar mi clave';
     var pbtn = $('#productsBtn');
     if(pbtn) pbtn.hidden = currentUser.role !== 'admin';
+    var sbtn = $('#settingsBtn');
+    if(sbtn) sbtn.hidden = currentUser.role !== 'admin';
   }
 
   function renderSession(){
@@ -398,8 +415,9 @@
       summary += '<div class="ticket-paid pending">Por cobrar</div>';
     }
 
-    return '<h2>Retro Bull</h2>' +
-      '<p class="t-sub">Burger &amp; Grill · Cra. 54 # 33-44, Barrio Obrero, Bello<br>WhatsApp pedidos: 312 635 7425</p>' +
+    var brand = brandInfo();
+    return '<h2>' + esc(brand.name) + '</h2>' +
+      '<p class="t-sub">' + esc(brand.tagline || '') + ' · ' + esc(brand.address || '') + '<br>WhatsApp pedidos: ' + esc(brand.whatsapp || '') + '</p>' +
       '<hr class="ticket-sep">' +
       '<div class="ticket-meta"><span><b>PEDIDO ' + esc(S.shortId(o.id)) + '</b></span><span>DEMO</span></div>' +
       '<div class="ticket-meta"><span>' + esc(S.fmtDate(o.createdAt)) + '</span><span>' + esc(S.fmtTime(o.createdAt)) + '</span></div>' +
@@ -414,8 +432,9 @@
 
   // ===== Documentos: cierre de caja e inventario =====
   function docHeaderHtml(title, numHtml){
+    var brand = brandInfo();
     return '<div class="doc-head">' +
-      '<div><h2>Retro Bull</h2><div class="doc-brand">Burger &amp; Grill · Cra. 54 # 33-44, Barrio Obrero, Bello<br>WhatsApp pedidos: 312 635 7425</div></div>' +
+      '<div><h2>' + esc(brand.name) + '</h2><div class="doc-brand">' + esc(brand.tagline || '') + ' · ' + esc(brand.address || '') + '<br>WhatsApp pedidos: ' + esc(brand.whatsapp || '') + '</div></div>' +
       '<div class="doc-title"><span>' + title + ' <i class="doc-badge-demo">Demo</i></span><b>' + numHtml + '</b></div>' +
     '</div>';
   }
@@ -686,11 +705,12 @@
     var billLocal = o.mode === 'Mesa'
       ? (o.contact ? '<div><b>Cliente:</b> ' + esc(o.contact) + '</div>' : '')
       : orderLocalHtml(o);
+    var brand = brandInfo();
     return '<div class="bill-top">' +
-        '<div><span class="bill-type">Cuenta de mesa <i class="bill-badge">Demo</i></span><h2>Retro Bull</h2></div>' +
+        '<div><span class="bill-type">Cuenta de mesa <i class="bill-badge">Demo</i></span><h2>' + esc(brand.name) + '</h2></div>' +
         '<div class="bill-num">' + esc(S.shortId(o.id)) + '</div>' +
       '</div>' +
-      '<div class="bill-sub">Burger &amp; Grill · Cra. 54 # 33-44, Barrio Obrero, Bello<br>WhatsApp pedidos: 312 635 7425</div>' +
+      '<div class="bill-sub">' + esc(brand.tagline || '') + ' · ' + esc(brand.address || '') + '<br>WhatsApp pedidos: ' + esc(brand.whatsapp || '') + '</div>' +
       '<hr class="ticket-sep">' +
       '<div class="ticket-meta"><span><b>' + S.modeIcon(o) + ' ' + esc(S.modeLabel(o)) + '</b></span><span>' + esc(S.fmtTime(o.createdAt)) + '</span></div>' +
       '<div class="ticket-meta"><span>' + esc(S.fmtDate(o.createdAt)) + '</span><span>DEMO</span></div>' +
@@ -2551,6 +2571,132 @@
     showMsg('pfIngMsg', '', false);
   }
 
+  // ===== Configuración del negocio: marca, logo, métodos de pago y cuentas/llaves =====
+  function settingsAccountsCopy(){
+    return (settingsForm.accounts || []).map(function(a){ return Object.assign({}, a); });
+  }
+
+  function collectSettingsAccountsFromDom(){
+    return $$('#accountsList .account-card').map(function(card){
+      return {
+        id: card.dataset.accId || '',
+        bank: (card.querySelector('[data-acc-bank]') || {}).value || '',
+        type: (card.querySelector('[data-acc-type]') || {}).value || 'Llave',
+        number: (card.querySelector('[data-acc-number]') || {}).value || '',
+        holder: (card.querySelector('[data-acc-holder]') || {}).value || '',
+        note: (card.querySelector('[data-acc-note]') || {}).value || ''
+      };
+    });
+  }
+
+  function renderSettingsAccounts(list){
+    var box = $('#accountsList');
+    if(!box) return;
+    var arr = Array.isArray(list) ? list : [];
+    if(!arr.length){
+      box.innerHTML = '<div class="account-empty">No hay cuentas ni llaves. Agrega al menos una si vas a dejar activo el pago por transferencia.</div>';
+      return;
+    }
+    var types = ['Llave', 'Cuenta de ahorros', 'Cuenta corriente', 'Nequi', 'Daviplata', 'Bre-B', 'Otro'];
+    box.innerHTML = arr.map(function(a, i){
+      var ts = types.slice();
+      if(a.type && ts.indexOf(a.type) < 0) ts.push(a.type);
+      var opts = ts.map(function(t){ return '<option value="' + esc(t) + '"' + (a.type === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+      return '<div class="account-card" data-acc-id="' + esc(a.id || '') + '">' +
+        '<div class="account-card-head"><b>Cuenta o llave #' + (i + 1) + '</b><button type="button" class="account-del" data-account-remove="' + i + '">Quitar</button></div>' +
+        '<div class="pf-grid acc-grid">' +
+          '<label>Banco o entidad<input type="text" class="acc-bank" data-acc-bank maxlength="40" value="' + esc(a.bank || '') + '" placeholder="Ej: Bancolombia, Nequi, Daviplata"></label>' +
+          '<label>Tipo<select class="acc-type" data-acc-type>' + opts + '</select></label>' +
+          '<label>Número de cuenta o llave<input type="text" class="acc-number" data-acc-number maxlength="50" value="' + esc(a.number || '') + '" placeholder="Ej: 316 465 7690"></label>' +
+          '<label>Titular<input type="text" class="acc-holder" data-acc-holder maxlength="60" value="' + esc(a.holder || '') + '" placeholder="Nombre del titular"></label>' +
+          '<label class="acc-note-field">Nota (opcional)<input type="text" maxlength="90" data-acc-note value="' + esc(a.note || '') + '" placeholder="Ej: Enviar comprobante"></label>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function updateSettingsLogoPreview(){
+    var img = $('#setLogoPreview');
+    if(!img) return;
+    img.src = settingsForm.logoData || 'assets/logo.png';
+    var resetBtn = $('#setLogoReset');
+    if(resetBtn) resetBtn.disabled = !settingsForm.logoData;
+  }
+
+  function renderSettingsForm(){
+    var st = S.getSettings ? S.getSettings() : brandInfo();
+    var map = { setName:'name', setTagline:'tagline', setLocation:'location', setHeroSlogan:'heroSlogan', setAddress:'address', setWhatsapp:'whatsapp' };
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.value = st[map[id]] || '';
+    });
+    if($('#setPayCash')) $('#setPayCash').checked = !!(st.payment && st.payment.cash);
+    if($('#setPayTransfer')) $('#setPayTransfer').checked = !!(st.payment && st.payment.transfer);
+    settingsForm.logoData = st.logo || '';
+    settingsForm.accounts = (st.accounts || []).map(function(a){ return Object.assign({}, a); });
+    if($('#setLogoFile')) $('#setLogoFile').value = '';
+    renderSettingsAccounts(settingsForm.accounts);
+    updateSettingsLogoPreview();
+    showMsg('settingsError', '', true);
+    showMsg('settingsMsg', '', false);
+    showMsg('setLogoMsg', '', false);
+    showMsg('accountsMsg', '', false);
+  }
+
+  function openSettingsModal(){
+    if(!isAdmin()){ showAlert('🔒 Solo el administrador puede cambiar la configuración del negocio.'); return; }
+    settingsForm.resetArmed = false;
+    clearTimeout(settingsForm.resetTimer);
+    var rst = $('#settingsResetBtn');
+    if(rst) rst.textContent = '↺ Restaurar demo original';
+    renderSettingsForm();
+    openModalEl('#settingsModal');
+  }
+
+  function closeSettingsModal(){
+    settingsForm.resetArmed = false;
+    clearTimeout(settingsForm.resetTimer);
+    closeModalEl('#settingsModal');
+  }
+
+  function compressLogoImage(file, cb){
+    if(!file){ cb('Elige una imagen.'); return; }
+    if(!/^image\//.test(file.type || '')){ cb('Elige una imagen en PNG, JPG o WEBP.'); return; }
+    if(file.size > 8 * 1024 * 1024){ cb('La imagen es muy pesada (máximo 8 MB).'); return; }
+    var keepAlpha = /png|webp/i.test(file.type || '');
+    var reader = new FileReader();
+    reader.onerror = function(){ cb('No se pudo leer la imagen. Intenta con otra.'); };
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = function(){ cb('Ese archivo no parece una imagen válida.'); };
+      img.onload = function(){
+        try{
+          var maxW = 700, maxH = 420;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if(!w || !h){ cb('La imagen no es válida.'); return; }
+          var scale = Math.min(1, maxW / w, maxH / h);
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          if(!keepAlpha){ ctx.fillStyle = '#120c08'; ctx.fillRect(0, 0, cw, ch); }
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var out = keepAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9);
+          if(keepAlpha && out.length > 700000){
+            try{
+              var webp = canvas.toDataURL('image/webp', 0.9);
+              if(webp.indexOf('data:image/webp') === 0) out = webp;
+            }catch(err){}
+          }
+          if(out.length > 1500000){ cb('El logo sigue siendo muy pesado. Usa una imagen más pequeña.'); return; }
+          cb(null, out);
+        }catch(err){ cb('No se pudo procesar la imagen.'); }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
   // ===== Usuarios y claves =====
   function fillMe(){
     if(!currentUser) return;
@@ -2597,13 +2743,14 @@
 
   // ===== Login / apertura de caja =====
   function showLogin(){
+    applyBusinessSettings();
     var loginGate = $('#loginGate'), openGate = $('#openGate'), shell = $('#appShell');
     if(loginGate) loginGate.hidden = false;
     if(openGate) openGate.hidden = true;
     if(shell) shell.hidden = true;
     closeAllModalsExceptPrint();
     var err = $('#loginError'); if(err) err.textContent = '';
-    document.title = 'Iniciar sesión — Caja · Retro Bull (DEMO)';
+    document.title = 'Iniciar sesión — Caja · ' + brandInfo().name + ' (DEMO)';
     setTimeout(function(){ var u = $('#loginUser'); if(u && !loginGate.hidden) u.focus(); }, 60);
   }
   function showOpenGate(notice){
@@ -2622,7 +2769,7 @@
     var input = $('#openBase'); if(input) input.value = '';
     var submit = $('#openShiftSubmit'); if(submit){ submit.disabled = false; submit.textContent = 'Abrir caja'; }
     renderOpenGateLastClosure();
-    document.title = 'Abrir caja — Retro Bull (DEMO)';
+    document.title = 'Abrir caja — ' + brandInfo().name + ' (DEMO)';
     setTimeout(function(){ if(input && !openGate.hidden) input.focus(); }, 80);
   }
   function enterApp(){
@@ -2872,6 +3019,104 @@
       showProductsListView();
       showMsg('productsMsg', '✓ Producto restaurado a la carta original.', false);
       showAlert('↺ Producto restaurado');
+    });
+
+    // Configuración del negocio (marca, logo, pagos y cuentas)
+    var settingsBtn = $('#settingsBtn');
+    if(settingsBtn) settingsBtn.addEventListener('click', function(){
+      if(!isAdmin()){ showAlert('🔒 Solo el administrador puede cambiar la configuración del negocio.'); return; }
+      openSettingsModal();
+    });
+    var settingsModal = $('#settingsModal');
+    if(settingsModal) settingsModal.addEventListener('click', function(e){ if(e.target === settingsModal) closeSettingsModal(); });
+    var settingsX = $('#settingsCloseX'); if(settingsX) settingsX.addEventListener('click', closeSettingsModal);
+    var settingsCancel = $('#settingsCancelBtn'); if(settingsCancel) settingsCancel.addEventListener('click', closeSettingsModal);
+    var setLogoFile = $('#setLogoFile');
+    if(setLogoFile) setLogoFile.addEventListener('change', function(){
+      var file = setLogoFile.files && setLogoFile.files[0];
+      if(!file) return;
+      showMsg('setLogoMsg', 'Procesando logo…', false);
+      compressLogoImage(file, function(err, dataUrl){
+        if(err){ showMsg('setLogoMsg', err, true); return; }
+        settingsForm.logoData = dataUrl;
+        updateSettingsLogoPreview();
+        showMsg('setLogoMsg', '✓ Logo listo. Guarda los cambios para aplicarlo.', false);
+      });
+    });
+    var setLogoReset = $('#setLogoReset');
+    if(setLogoReset) setLogoReset.addEventListener('click', function(){
+      settingsForm.logoData = '';
+      if(setLogoFile) setLogoFile.value = '';
+      updateSettingsLogoPreview();
+      showMsg('setLogoMsg', 'Logo original seleccionado. Guarda los cambios para aplicarlo.', false);
+    });
+    var addAccountBtn = $('#addAccountBtn');
+    if(addAccountBtn) addAccountBtn.addEventListener('click', function(){
+      if(!isAdmin()) return;
+      var current = collectSettingsAccountsFromDom();
+      if(current.length >= 8){ showMsg('accountsMsg', 'Máximo 8 cuentas o llaves.', true); return; }
+      current.push({ id:'', bank:'', type:'Llave', number:'', holder:'', note:'' });
+      settingsForm.accounts = current;
+      renderSettingsAccounts(current);
+      showMsg('accountsMsg', '', false);
+      var cards = $$('#accountsList .account-card');
+      var last = cards[cards.length - 1];
+      if(last){ var bankInput = last.querySelector('[data-acc-bank]'); if(bankInput) bankInput.focus(); }
+    });
+    var accountsListEl = $('#accountsList');
+    if(accountsListEl) accountsListEl.addEventListener('click', function(e){
+      var btn = e.target.closest('button[data-account-remove]');
+      if(!btn) return;
+      if(!isAdmin()) return;
+      var idx = parseInt(btn.dataset.accountRemove, 10);
+      var current = collectSettingsAccountsFromDom();
+      if(idx >= 0 && idx < current.length) current.splice(idx, 1);
+      settingsForm.accounts = current;
+      renderSettingsAccounts(current);
+      showMsg('accountsMsg', '', false);
+    });
+    var settingsResetBtn = $('#settingsResetBtn');
+    if(settingsResetBtn) settingsResetBtn.addEventListener('click', function(){
+      if(!isAdmin()) return;
+      if(!settingsForm.resetArmed){
+        settingsForm.resetArmed = true;
+        settingsResetBtn.textContent = '¿Seguro? Toca otra vez';
+        clearTimeout(settingsForm.resetTimer);
+        settingsForm.resetTimer = setTimeout(function(){
+          settingsForm.resetArmed = false;
+          settingsResetBtn.textContent = '↺ Restaurar demo original';
+        }, 3600);
+        return;
+      }
+      settingsForm.resetArmed = false; clearTimeout(settingsForm.resetTimer);
+      settingsResetBtn.textContent = '↺ Restaurar demo original';
+      S.resetSettings();
+      closeSettingsModal();
+      applyBusinessSettings();
+      showAlert('↺ Configuración restaurada a la demo original.');
+    });
+    var settingsFormEl = $('#settingsForm');
+    if(settingsFormEl) settingsFormEl.addEventListener('submit', function(e){
+      e.preventDefault();
+      if(!isAdmin()){ showMsg('settingsError', 'Solo el administrador puede cambiar la configuración.', true); return; }
+      showMsg('settingsError', '', true);
+      showMsg('settingsMsg', '', false);
+      var payload = {
+        name: ($('#setName') || {}).value || '',
+        tagline: ($('#setTagline') || {}).value || '',
+        location: ($('#setLocation') || {}).value || '',
+        heroSlogan: ($('#setHeroSlogan') || {}).value || '',
+        address: ($('#setAddress') || {}).value || '',
+        whatsapp: ($('#setWhatsapp') || {}).value || '',
+        logo: settingsForm.logoData || '',
+        payment: { cash: !!($('#setPayCash') && $('#setPayCash').checked), transfer: !!($('#setPayTransfer') && $('#setPayTransfer').checked) },
+        accounts: collectSettingsAccountsFromDom()
+      };
+      var res = S.saveSettings(payload);
+      if(!res || !res.ok){ showMsg('settingsError', (res && res.error) || 'No se pudo guardar la configuración.', true); return; }
+      closeSettingsModal();
+      applyBusinessSettings();
+      showAlert('✅ Negocio y pagos actualizados. La carta del cliente ya muestra los cambios.');
     });
 
     // Botones principales
@@ -3405,7 +3650,7 @@
       if(e.key !== 'Escape') return;
       var printEl = $('#printModal');
       if(printEl && printEl.classList.contains('show')){ closePrintModal(); return; }
-      ['#productsModal','#emailsModal','#reportsModal','#invoicesModal','#payModal','#purchasesModal','#usersModal','#inventoryModal','#closeModal'].forEach(function(id){
+      ['#settingsModal','#productsModal','#emailsModal','#reportsModal','#invoicesModal','#payModal','#purchasesModal','#usersModal','#inventoryModal','#closeModal'].forEach(function(id){
         var el = $(id);
         if(el && el.classList.contains('show')) closeModalEl(el);
       });
@@ -3456,6 +3701,7 @@
     for(var i = 0; i < all.length; i++){ if(all[i].id === currentUser.id && all[i].active){ fresh = all[i]; break; } }
     if(!fresh){ logout('Tu usuario fue desactivado. Pide a un administrador que te active o usa otro usuario.'); return; }
     currentUser = fresh;
+    applyBusinessSettings();
     var shell = $('#appShell'), openGate = $('#openGate');
     if(shell && !shell.hidden){
       var sh = S.getShift();
@@ -3474,6 +3720,7 @@
         if(currentUser.role !== 'admin') closeProductsModal();
         else if($('#productsListView') && !$('#productsListView').hidden) renderProductsList();
       }
+      if($('#settingsModal') && $('#settingsModal').classList.contains('show') && currentUser.role !== 'admin') closeSettingsModal();
       renderAll(latestOrders);
     } else {
       if(openGate && !openGate.hidden){
@@ -3499,6 +3746,7 @@
     setInterval(updateClock, 1000);
     setInterval(renderFromLatest, 30000);
     bindEvents();
+    applyBusinessSettings();
     await S.ensureReady();
     S.subscribe(onOrders);
     S.subscribeState(onState);

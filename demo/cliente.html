@@ -9,17 +9,17 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preload" href="assets/fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=20261222-3">
-<link rel="stylesheet" href="demo-ui.css?v=4">
+<link rel="stylesheet" href="demo-ui.css?v=5">
 </head>
 <body id="top">
 <div class="demo-ribbon">
   <b>Demo Carta Viva</b>
-  <span>Retro Bull · Bello</span>
+  <span data-brand-ribbon>Retro Bull · Bello</span>
 </div>
 
 <header class="site-head">
-  <a class="logo-link" href="#top" aria-label="Retro Bull — inicio">
-    <img src="assets/logo.png" alt="Retro Bull Burger & Grill">
+  <a class="logo-link" id="brandLogoLink" href="#top" aria-label="Retro Bull — inicio">
+    <img id="brandLogo" src="assets/logo.png" alt="Retro Bull Burger & Grill">
   </a>
   <nav class="nav-links" aria-label="Navegación principal">
     <a href="#hero" data-nav="carta">La carta</a>
@@ -45,8 +45,8 @@
 
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="hero-kicker"><span>Barrio Obrero · Bello</span></div>
-        <div class="slogan">La smash más rápida de Bello</div>
+        <div class="hero-kicker"><span id="heroKicker">Barrio Obrero · Bello</span></div>
+        <div class="slogan" id="heroSlogan">La smash más rápida de Bello</div>
         <div class="filter-bar" id="filterBar" role="group" aria-label="Filtrar platos según lo que no comes">
           <span class="filter-q">¿Qué no comes?</span>
           <button class="filter-chip" type="button" data-filter="no-pork" aria-pressed="false">Sin cerdo</button>
@@ -170,7 +170,7 @@
 
           <div class="stage-top">
             <span id="slideNum">01</span>
-            <span class="stage-brand">RETRO BULL · BURGER &amp; GRILL</span>
+            <span class="stage-brand" id="stageBrand">RETRO BULL · BURGER &amp; GRILL</span>
             <span id="slideTotal">/ 10</span>
           </div>
 
@@ -310,7 +310,7 @@
     </div>
 
     <div class="foot-bottom">
-      <span>© <span id="year">2026</span> Retro Bull · Burger &amp; Grill</span>
+      <span>© <span id="year">2026</span> <span id="footerBrand">Retro Bull · Burger &amp; Grill</span></span>
       <span>Hecho en Bello, Antioquia</span>
     </div>
   </footer>
@@ -321,7 +321,7 @@
   <div class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
     <button class="cart-close" id="cartClose" type="button" aria-label="Cerrar pedido">×</button>
     <div class="cart-head">
-      <span class="panel-kicker">Retro Bull</span>
+      <span class="panel-kicker" id="cartBrand">Retro Bull</span>
       <h2 id="cartTitle">Tu pedido</h2>
     </div>
 
@@ -359,7 +359,7 @@
       </label>
       <label class="promo-check" for="promoOptIn">
         <input type="checkbox" id="promoOptIn">
-        <span>Quiero recibir promociones y novedades de Retro Bull por correo.</span>
+        <span id="promoBrandText">Quiero recibir promociones y novedades de Retro Bull por correo.</span>
       </label>
 
       <label class="group-toggle" for="groupMode">
@@ -375,9 +375,6 @@
 
       <div class="bankbox" id="bankbox">
         <div class="bank-title">Pago por transferencia</div>
-        <div class="bank-name">MARIO JEREZ</div>
-        <div class="bank-key" id="bankKey">316 465 7690</div>
-        <button class="bank-copy" id="copyBank" type="button">Copiar llave</button>
       </div>
 
       <p class="note">DEMO: al enviar se registra tu pedido de prueba en esta carta. En la versión real llega al restaurante y también se abre WhatsApp con el resumen.</p>
@@ -399,6 +396,6 @@
 
 <script src="demo-shared.js"></script>
 <script src="demo-bridge.js"></script>
-<script src="app.js?v=20261222-6"></script>
+<script src="app.js?v=20261222-7"></script>
 </body>
 </html>

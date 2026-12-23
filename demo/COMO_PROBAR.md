@@ -130,6 +130,17 @@ Los guiones completos y las portadas (`PORTADAS/`) están en `GUIONES.md`. Son p
 9. **Permisos:** cajero/mesero no ve el botón ni puede abrir el modal o guardar productos (solo administrador). “Reiniciar demo” borra los cambios y vuelve a la carta original.
 10. **Límite de la demo:** los productos, precios e imágenes se guardan solo en `localStorage` de este navegador (no se sincroniza con otros equipos). En producción van en el servidor/base de datos y las imágenes en almacenamiento (S3, Cloudinary, etc.).
 
+## Configuración del negocio: marca, logo, métodos de pago y cuentas/llaves (solo administrador)
+En Caja, el administrador tiene el botón **⚙️ Negocio** (el cajero/mesero no lo ve) para adaptar la demo a otro negocio sin tocar código:
+- **Marca:** nombre del negocio, eslogan, ubicación/sede, frase de portada, dirección y WhatsApp visible en recibos.
+- **Logo:** subir logo (PNG con transparencia, JPG o WEBP), vista previa y “Usar logo original”. Se aplica en la carta del cliente, Caja (login y barra) y Cocina; los recibos, cuentas, comandas, cierres y facturas usan el nombre, eslogan, dirección y WhatsApp configurados.
+- **Métodos de pago que ve el cliente:** casillas independientes para **Transferencia / pago digital** y **Efectivo**. Si desactivas uno, el cliente solo ve el otro; si desactivas Transferencia, se oculta la caja de cuentas. Debe quedar al menos uno activo.
+- **Cuentas bancarias o llaves:** puedes editar la cuenta actual y **＋ Agregar cuenta o llave** (hasta 8). Cada una tiene: banco o entidad, tipo (Llave, Cuenta de ahorros, Cuenta corriente, Nequi, Daviplata, Bre-B u Otro), número de cuenta o llave, titular y nota opcional. Se pueden quitar; no permite cuentas repetidas ni activar Transferencia sin al menos una cuenta.
+- Al elegir **Transferencia**, la carta del cliente muestra todas las cuentas configuradas con banco, tipo, titular, número/llave, nota y botón **Copiar cuenta / Copiar llave**.
+- **En vivo:** al guardar, las pestañas abiertas del cliente, Caja y Cocina se actualizan sin recargar.
+- **Restaurar demo original:** vuelve a Retro Bull, su logo, sus métodos y su cuenta/llave por defecto. “Reiniciar demo” también borra esta configuración.
+- **Demo local:** la configuración se guarda en `localStorage` (`rb_demo_settings_v2`) de este navegador; en producción iría en el servidor por negocio. Los links de WhatsApp de la carta (mensajes prellenados) siguen siendo los de ejemplo de Retro Bull.
+
 ## App instalable (PWA): Caja y Cocina (cliente NO se instala)
 - **Caja (admin / mesero)** y **Cocina** se pueden instalar como aplicación (PWA) en Mac, Windows, Android, iPhone/iPad:
   - **Mac Chrome/Edge:** abre `cajero.html` o `cocina.html` y pulsa **“📲 Instalar app”** en la pantalla de login/topbar (o el ícono de instalar en la barra de direcciones) → **Instalar**. Queda con ícono propio en Launchpad/Spotlight y se abre en ventana completa sin barra del navegador.

@@ -508,6 +508,81 @@
     toast('✓ Carta actualizada por administración');
   }
 
+  // ===== Configuración del negocio: marca, logo, métodos de pago y cuentas/llaves =====
+  let settingsSig = null;
+  function safeSettings(){
+    try{ if(STORE && STORE.getSettings) return STORE.getSettings(); }catch(err){}
+    return {
+      name:'Retro Bull', tagline:'Burger & Grill', location:'Barrio Obrero · Bello',
+      heroSlogan:'La smash más rápida de Bello', logo:'',
+      payment:{ cash:true, transfer:true },
+      accounts:[{ id:'acc-default-1', bank:'', type:'Llave', number:'316 465 7690', holder:'Mario Jerez', note:'' }]
+    };
+  }
+  function copyLabelForType(type){
+    return String(type || '').toLowerCase().indexOf('cuenta') >= 0 ? 'Copiar cuenta' : 'Copiar llave';
+  }
+  function renderBankAccounts(st){
+    const box = $('#bankbox');
+    if(!box) return;
+    const accounts = Array.isArray(st.accounts) ? st.accounts : [];
+    const show = !!(st.payment && st.payment.transfer) && accounts.length > 0;
+    if(!show){ box.innerHTML = ''; box.hidden = true; return; }
+    box.innerHTML = '<div class="bank-title">Pago por transferencia</div><div class="bank-list">' + accounts.map(acc=>{
+      const bank = acc.bank ? '<div class="bank-bank">' + esc(acc.bank) + '</div>' : '';
+      const dupType = acc.bank && acc.type && String(acc.bank).trim().toLowerCase() === String(acc.type).trim().toLowerCase();
+      const type = (acc.type && !dupType) ? '<span class="bank-type">' + esc(acc.type) + '</span>' : '';
+      return '<div class="bank-acc">' +
+        ((bank || type) ? '<div class="bank-acc-head">' + bank + type + '</div>' : '') +
+        '<div class="bank-name">' + esc(String(acc.holder || '').toUpperCase()) + '</div>' +
+        '<div class="bank-key">' + esc(acc.number || '') + '</div>' +
+        (acc.note ? '<p class="bank-note">' + esc(acc.note) + '</p>' : '') +
+        '<button class="bank-copy" type="button" data-bank-copy="' + esc(acc.number || '') + '">' + copyLabelForType(acc.type) + '</button>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+  function renderPaymentMethods(st){
+    const sel = $('#pago');
+    if(!sel) return;
+    const prev = sel.value;
+    const opts = [];
+    const transferOk = !!(st.payment && st.payment.transfer) && Array.isArray(st.accounts) && st.accounts.length > 0;
+    if(transferOk) opts.push({ value:'Transferencia', label:'Transferencia' });
+    if(st.payment && st.payment.cash) opts.push({ value:'Efectivo', label:'Efectivo' });
+    if(!opts.length) opts.push({ value:'Efectivo', label:'Efectivo' });
+    sel.innerHTML = opts.map(o=>'<option value="' + o.value + '">' + o.label + '</option>').join('');
+    if(opts.some(o=>o.value === prev)) sel.value = prev;
+    renderBankAccounts(st);
+  }
+  function applyBusinessSettings(){
+    const st = safeSettings();
+    const sig = JSON.stringify(st);
+    if(sig === settingsSig) return;
+    settingsSig = sig;
+    const logo = st.logo || 'assets/logo.png';
+    const logoImg = $('#brandLogo');
+    if(logoImg){ logoImg.src = logo; logoImg.alt = st.name + (st.tagline ? ' ' + st.tagline : ''); }
+    const logoLink = $('#brandLogoLink');
+    if(logoLink) logoLink.setAttribute('aria-label', st.name + ' — inicio');
+    const rb = document.querySelector('[data-brand-ribbon]');
+    if(rb){
+      const parts = String(st.location || '').split('·').map(x=>x.trim()).filter(Boolean);
+      const shortCity = parts.length ? parts[parts.length - 1] : '';
+      rb.textContent = st.name + (shortCity ? ' · ' + shortCity : '');
+    }
+    if($('#heroKicker')) $('#heroKicker').textContent = st.location || '';
+    if($('#heroSlogan')) $('#heroSlogan').textContent = st.heroSlogan || '';
+    if($('#stageBrand')) $('#stageBrand').textContent = (st.name + (st.tagline ? ' · ' + st.tagline : '')).toUpperCase();
+    if($('#footerBrand')) $('#footerBrand').textContent = st.name + (st.tagline ? ' · ' + st.tagline : '');
+    if($('#cartBrand')) $('#cartBrand').textContent = st.name;
+    if($('#promoBrandText')) $('#promoBrandText').textContent = 'Quiero recibir promociones y novedades de ' + st.name + ' por correo.';
+    document.title = 'Carta del cliente (DEMO Carta Viva) — ' + st.name;
+    const meta = document.querySelector('meta[name="description"]');
+    if(meta) meta.setAttribute('content', st.name + (st.tagline ? ', ' + st.tagline : '') + '. ' + (st.heroSlogan || '') + '. Pide por WhatsApp.');
+    renderPaymentMethods(st);
+    updatePago();
+  }
+
   // ===== Click en añadir (delegación global) =====
   document.addEventListener('click', e=>{
     const btn = e.target.closest('.add-btn');
@@ -743,8 +818,12 @@
   }
 
   function updatePago(){
-    const v = $('#pago').value;
-    $('#bankbox').style.display = v === 'Transferencia' ? 'block' : 'none';
+    const sel = $('#pago');
+    const v = sel ? sel.value : '';
+    const st = safeSettings();
+    const show = v === 'Transferencia' && !!(st.payment && st.payment.transfer) && Array.isArray(st.accounts) && st.accounts.length > 0;
+    const box = $('#bankbox');
+    if(box){ box.style.display = show ? 'block' : 'none'; box.hidden = !show; }
   }
 
   function initCart(){
@@ -801,15 +880,22 @@
       });
     }
 
-    $('#copyBank').addEventListener('click', ()=>{
-      const btn = $('#copyBank');
-      const done = ()=>{ btn.textContent = '✓ Llave copiada'; setTimeout(()=>{ btn.textContent = 'Copiar llave'; }, 1700); };
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText('3164657690').then(done).catch(()=>{ fallbackCopy('3164657690'); done(); });
-      } else {
-        fallbackCopy('3164657690'); done();
-      }
-    });
+    const bankBoxEl = $('#bankbox');
+    if(bankBoxEl){
+      bankBoxEl.addEventListener('click', e=>{
+        const btn = e.target.closest('[data-bank-copy]');
+        if(!btn) return;
+        const value = String(btn.dataset.bankCopy || '').replace(/\s+/g, '');
+        const orig = btn.dataset.orig || btn.textContent;
+        btn.dataset.orig = orig;
+        const done = ()=>{ btn.textContent = '✓ Copiado'; setTimeout(()=>{ btn.textContent = orig; }, 1700); };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(value).then(done).catch(()=>{ fallbackCopy(value); done(); });
+        } else {
+          fallbackCopy(value); done();
+        }
+      });
+    }
 
     $('#sendOrder').addEventListener('click', ()=>{
       const ids = Object.keys(state.cart).filter(id=>state.cart[id] > 0 && ALL[id]);
@@ -842,8 +928,11 @@
         return;
       }
       const promoOptIn = !!($('#promoOptIn') && $('#promoOptIn').checked);
+      const pagoSel = $('#pago');
+      const paymentMethod = pagoSel && pagoSel.value ? pagoSel.value : '';
+      if(!paymentMethod){ toast('El negocio no tiene métodos de pago activos.'); return; }
 
-      let txt = '*NUEVO PEDIDO — RETRO BULL*\n' + mode + ' · ' + extra + '\n\n';
+      let txt = '*NUEVO PEDIDO — ' + safeSettings().name.toUpperCase() + '*\n' + mode + ' · ' + extra + '\n\n';
       let total = 0;
       ids.forEach(id=>{
         const p = ALL[id], q = state.cart[id];
@@ -854,7 +943,7 @@
           (guest ? ' (Para: ' + guest + ')' : '') +
           (obs ? ' (Obs: ' + obs + ')' : '') + '\n';
       });
-      txt += '\n*TOTAL: ' + money(total) + '*\nPago: ' + $('#pago').value + '\nContacto: ' + contacto + '\nCorreo: ' + email + (promoOptIn ? ' (acepta promociones)' : '') + '\n\nConfirmo mi pedido y el pago.';
+      txt += '\n*TOTAL: ' + money(total) + '*\nPago: ' + paymentMethod + '\nContacto: ' + contacto + '\nCorreo: ' + email + (promoOptIn ? ' (acepta promociones)' : '') + '\n\nConfirmo mi pedido y el pago.';
 
       const url = 'https://wa.me/573126357425?text=' + encodeURIComponent(txt);
       const isDemo = !!(window.RBDemo && typeof window.RBDemo.pushOrder === 'function');
@@ -878,7 +967,7 @@
           contact: contacto,
           email: email,
           promoOptIn: promoOptIn,
-          payment: $('#pago').value,
+          payment: paymentMethod,
           groupMode: !!state.groupMode,
           items: items,
           total: total,
@@ -934,7 +1023,7 @@
     $('#sendRate').addEventListener('click', ()=>{
       if(!state.rating){ toast('Elige de 1 a 5 estrellas, por favor.'); return; }
       const comment = $('#rateComment').value.trim() || 'Sin comentario';
-      const txt = '*CALIFICACIÓN DEL SERVICIO — RETRO BULL*\n' + state.rating + '/5 estrellas\n' + comment + '\n\nFecha: ' + new Date().toLocaleString('es-CO');
+      const txt = '*CALIFICACIÓN DEL SERVICIO — ' + safeSettings().name.toUpperCase() + '*\n' + state.rating + '/5 estrellas\n' + comment + '\n\nFecha: ' + new Date().toLocaleString('es-CO');
       window.open('https://wa.me/573173206279?text=' + encodeURIComponent(txt), '_blank');
       $('#rateDone').classList.add('show');
       toast('¡Gracias por tu opinión! 💛');
@@ -980,6 +1069,7 @@
   // ===== Inicio =====
   function init(){
     loadOrder();
+    applyBusinessSettings();
     buildHero();
     renderMenu();
     initHeroButtons();
@@ -994,7 +1084,7 @@
     updateModeFields();
     updatePago();
     $('#year').textContent = new Date().getFullYear();
-    if(STORE && STORE.subscribeState) STORE.subscribeState(onCatalogChange);
+    if(STORE && STORE.subscribeState) STORE.subscribeState(function(){ onCatalogChange(); applyBusinessSettings(); });
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

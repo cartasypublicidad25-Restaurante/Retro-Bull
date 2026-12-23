@@ -61,3 +61,14 @@
 /* ===== Carta editable: extras con imagen y bebidas con miniatura ===== */
 .extras-wrap{display:flex;flex-direction:column;gap:18px}
 .drink-thumb{width:28px;height:28px;border-radius:7px;object-fit:cover;flex:0 0 28px;border:1px solid rgba(255,194,74,.25);background:#1a0f0a}
+
+/* ===== Cuentas y llaves para transferencias (configurables por el administrador) ===== */
+.bankbox[hidden]{display:none!important}
+.bank-list{display:flex;flex-direction:column}
+.bank-acc{padding:2px 0 4px}
+.bank-acc + .bank-acc{margin-top:11px;padding-top:11px;border-top:1px dashed rgba(255,194,74,.3)}
+.bank-acc-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+.bank-bank{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold);line-height:1.2}
+.bank-type{font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);border:1px solid rgba(255,244,220,.18);border-radius:999px;padding:3px 7px;line-height:1}
+.bank-note{font-size:10.5px;color:var(--muted);line-height:1.4;margin:3px 0 6px}
+.bank-acc .bank-key{word-break:break-word}

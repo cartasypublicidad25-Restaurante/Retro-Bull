@@ -16,6 +16,7 @@
   var EMAILS_KEY = 'rb_demo_emails_v2';
   var SUBS_KEY = 'rb_demo_subscribers_v2';
   var CATALOG_KEY = 'rb_demo_catalog_v1';
+  var SETTINGS_KEY = 'rb_demo_settings_v2';
 
   var STATUS = {
     nuevo:     { label:'Nuevo',      cls:'nuevo',     rank:0 },
@@ -381,7 +382,7 @@
   }
   if(bc) bc.onmessage = function(){ refresh(); };
   window.addEventListener('storage', function(e){
-    if(e.key === KEY || e.key === USERS_KEY || e.key === SHIFT_KEY || e.key === CLOSURES_KEY || e.key === EMAILS_KEY || e.key === SUBS_KEY || e.key === CATALOG_KEY) refresh();
+    if(e.key === KEY || e.key === USERS_KEY || e.key === SHIFT_KEY || e.key === CLOSURES_KEY || e.key === EMAILS_KEY || e.key === SUBS_KEY || e.key === CATALOG_KEY || e.key === SETTINGS_KEY) refresh();
   });
 
   function nextSeq(){
@@ -450,6 +451,7 @@
       localStorage.removeItem(EMAILS_KEY);
       localStorage.removeItem(SUBS_KEY);
       localStorage.removeItem(CATALOG_KEY);
+      localStorage.removeItem(SETTINGS_KEY);
     }catch(err){}
     readyPromise = null;
     commit();
@@ -1096,6 +1098,136 @@
     return FAMILY_ORDER.map(function(n){ return map[n]; });
   }
 
+  // ===== Configuración del negocio: marca, logo, métodos de pago y cuentas/llaves =====
+  var DEFAULT_SETTINGS = {
+    name: 'Retro Bull',
+    tagline: 'Burger & Grill',
+    location: 'Barrio Obrero · Bello',
+    heroSlogan: 'La smash más rápida de Bello',
+    address: 'Cra. 54 # 33-44, Barrio Obrero, Bello',
+    whatsapp: '312 635 7425',
+    logo: '',
+    payment: { cash: true, transfer: true },
+    accounts: [
+      { id: 'acc-default-1', bank: '', type: 'Llave', number: '316 465 7690', holder: 'Mario Jerez', note: '' }
+    ]
+  };
+
+  function settingsClone(v){ return JSON.parse(JSON.stringify(v)); }
+  function settingsText(v, max){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 80); }
+  function settingsAccountId(){
+    return 'acc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+  }
+  function settingsLogoOk(img){
+    if(!img) return true;
+    if(String(img).length > 1600000) return false;
+    return /^(data:image\/(png|jpe?g|webp);base64,|assets\/)/.test(String(img));
+  }
+  function defaultSettings(){ return settingsClone(DEFAULT_SETTINGS); }
+
+  function normalizeSettings(raw){
+    var d = defaultSettings();
+    var src = (raw && typeof raw === 'object') ? raw : {};
+    var out = {};
+    out.name = settingsText(src.name, 40) || d.name;
+    out.tagline = settingsText(src.tagline, 40);
+    out.location = settingsText(src.location, 60);
+    out.heroSlogan = settingsText(src.heroSlogan, 80) || d.heroSlogan;
+    out.address = settingsText(src.address, 90);
+    out.whatsapp = settingsText(src.whatsapp, 30);
+    var logo = String(src.logo == null ? '' : src.logo).trim();
+    out.logo = settingsLogoOk(logo) ? logo : '';
+    var pay = (src.payment && typeof src.payment === 'object') ? src.payment : {};
+    out.payment = { cash: pay.cash !== false, transfer: pay.transfer !== false };
+    var accs = [];
+    if(Array.isArray(src.accounts)){
+      src.accounts.forEach(function(a){
+        if(!a || typeof a !== 'object') return;
+        var number = settingsText(a.number, 50);
+        var holder = settingsText(a.holder, 60);
+        if(!number || !holder) return;
+        accs.push({
+          id: settingsText(a.id, 40) || settingsAccountId(),
+          bank: settingsText(a.bank, 40),
+          type: settingsText(a.type, 30) || 'Llave',
+          number: number,
+          holder: holder,
+          note: settingsText(a.note, 90)
+        });
+      });
+    } else if(src.accounts === undefined){
+      accs = settingsClone(d.accounts);
+    }
+    if(accs.length > 8) accs = accs.slice(0, 8);
+    out.accounts = accs;
+    // Si no hay cuentas, no se puede ofrecer transferencia.
+    if(!out.accounts.length) out.payment.transfer = false;
+    if(!out.payment.cash && !out.payment.transfer) out.payment.cash = true;
+    return out;
+  }
+
+  function settingsLoad(){
+    try{
+      var raw = localStorage.getItem(SETTINGS_KEY);
+      if(!raw) return defaultSettings();
+      return normalizeSettings(JSON.parse(raw));
+    }catch(err){ return defaultSettings(); }
+  }
+
+  function getSettings(){
+    return settingsClone(settingsLoad());
+  }
+
+  function saveSettings(data){
+    var src = (data && typeof data === 'object') ? data : {};
+    var name = settingsText(src.name, 40);
+    if(name.length < 2) return { ok:false, error:'Escribe el nombre del negocio (mínimo 2 letras).' };
+    var tagline = settingsText(src.tagline, 40);
+    var location = settingsText(src.location, 60);
+    var heroSlogan = settingsText(src.heroSlogan, 80);
+    if(heroSlogan.length < 3) return { ok:false, error:'Escribe la frase de portada (mínimo 3 letras).' };
+    var address = settingsText(src.address, 90);
+    var whatsapp = settingsText(src.whatsapp, 30);
+    var logo = String(src.logo == null ? '' : src.logo).trim();
+    if(logo && !settingsLogoOk(logo)) return { ok:false, error:'El logo no es válido o es muy pesado. Sube una imagen PNG, JPG o WEBP más liviana.' };
+    var pay = (src.payment && typeof src.payment === 'object') ? src.payment : {};
+    var payment = { cash: pay.cash !== false, transfer: pay.transfer !== false };
+    if(!payment.cash && !payment.transfer) return { ok:false, error:'Activa al menos un método de pago (Efectivo o Transferencia).' };
+    var rawAccs = Array.isArray(src.accounts) ? src.accounts : [];
+    if(rawAccs.length > 8) return { ok:false, error:'Puedes guardar hasta 8 cuentas o llaves.' };
+    if(payment.transfer && rawAccs.length === 0) return { ok:false, error:'Agrega al menos una cuenta o llave para activar el pago por transferencia.' };
+    var accounts = [];
+    var seen = {};
+    for(var i = 0; i < rawAccs.length; i++){
+      var a = rawAccs[i] || {};
+      var bank = settingsText(a.bank, 40);
+      var type = settingsText(a.type, 30) || 'Llave';
+      var number = settingsText(a.number, 50);
+      var holder = settingsText(a.holder, 60);
+      var note = settingsText(a.note, 90);
+      if(number.length < 3) return { ok:false, error:'La cuenta o llave #' + (i + 1) + ' necesita un número o llave válido (mínimo 3 caracteres).' };
+      if(holder.length < 2) return { ok:false, error:'La cuenta o llave #' + (i + 1) + ' necesita el nombre del titular.' };
+      var key = number.toLowerCase().replace(/\s+/g, '');
+      if(seen[key]) return { ok:false, error:'La cuenta o llave “' + number + '” está repetida. Deja solo una.' };
+      seen[key] = true;
+      accounts.push({
+        id: settingsText(a.id, 40) || settingsAccountId(),
+        bank: bank, type: type, number: number, holder: holder, note: note
+      });
+    }
+    var out = { name:name, tagline:tagline, location:location, heroSlogan:heroSlogan, address:address, whatsapp:whatsapp, logo:logo, payment:payment, accounts:accounts };
+    try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); }
+    catch(err){ return { ok:false, error:'No se pudo guardar en este navegador (espacio lleno). Prueba con un logo más liviano.' }; }
+    notifyState();
+    return { ok:true, settings: settingsClone(out) };
+  }
+
+  function resetSettings(){
+    try{ localStorage.removeItem(SETTINGS_KEY); }catch(err){}
+    notifyState();
+    return { ok:true };
+  }
+
   // ===== Sonido de aviso (sin archivos externos) =====
   var ac = null;
   function unlockAudio(){
@@ -1192,6 +1324,11 @@
     removeProduct: catRemove,
     restoreProduct: catRestore,
     resetCatalog: catReset,
+    // configuración del negocio (marca, logo, pagos, cuentas)
+    defaultSettings: defaultSettings,
+    getSettings: getSettings,
+    saveSettings: saveSettings,
+    resetSettings: resetSettings,
     list: function(){ return orders.slice(); },
     get: get,
     add: add,

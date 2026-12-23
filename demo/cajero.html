@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Caja">
 <meta name="application-name" content="Caja">
-<link rel="stylesheet" href="panel.css?v=19">
+<link rel="stylesheet" href="panel.css?v=20">
 </head>
 <body data-page="caja">
 
@@ -132,6 +132,7 @@
       </div>
       <div class="head-actions">
         <button class="btn btn-gold" id="simulateBtn" type="button" title="Crea un pedido de ejemplo sin abrir la carta del cliente">＋ Simular pedido</button>
+        <button class="btn btn-ghost" id="settingsBtn" type="button" hidden>⚙️ Negocio</button>
         <button class="btn btn-ghost" id="productsBtn" type="button" hidden>🍔 Productos</button>
         <button class="btn btn-ghost" id="purchasesBtn" type="button">🛒 Compras</button>
         <button class="btn btn-ghost" id="inventoryBtn" type="button">📦 Inventario</button>
@@ -530,6 +531,87 @@
       <div class="panel-modal-actions">
         <button type="button" class="btn btn-ghost" id="invListCloseBtn">Cerrar</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: CONFIGURACIÓN DEL NEGOCIO (marca, logo, métodos de pago y cuentas/llaves)
+     ============================================================ -->
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Administración · solo administrador</span><h3 id="settingsTitle">Negocio, logo y pagos</h3></div>
+      <button type="button" class="icon-btn" id="settingsCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <form id="settingsForm" class="product-form" autocomplete="off" novalidate>
+        <section class="settings-block">
+          <h4 class="settings-h">Marca del negocio</h4>
+          <p class="form-hint">Estos datos se usan en la carta del cliente, en Caja, en Cocina y en los documentos impresos. Los cambios se ven al instante en las pestañas abiertas de este navegador.</p>
+          <div class="pf-grid">
+            <label>Nombre del negocio
+              <input id="setName" type="text" maxlength="40" required placeholder="Ej: Mi Restaurante">
+            </label>
+            <label>Eslogan o descripción corta
+              <input id="setTagline" type="text" maxlength="40" placeholder="Ej: Burger &amp; Grill">
+            </label>
+            <label>Ubicación / sede (portada)
+              <input id="setLocation" type="text" maxlength="60" placeholder="Ej: Barrio Obrero · Bello">
+            </label>
+            <label>Frase de portada
+              <input id="setHeroSlogan" type="text" maxlength="80" placeholder="Ej: La smash más rápida de Bello">
+            </label>
+            <label>Dirección (recibos y cierres)
+              <input id="setAddress" type="text" maxlength="90" placeholder="Ej: Cra. 54 # 33-44, Bello">
+            </label>
+            <label>WhatsApp visible en recibos
+              <input id="setWhatsapp" type="text" maxlength="30" inputmode="tel" placeholder="Ej: 312 635 7425">
+            </label>
+          </div>
+          <div class="pf-img-block">
+            <div class="pf-label">Logo del negocio <small>Se muestra en la carta del cliente, en Caja y en Cocina. Recomendado PNG con fondo transparente.</small></div>
+            <div class="pf-img-row">
+              <div class="pf-img-preview pf-logo-preview" id="setLogoPreviewWrap"><img id="setLogoPreview" alt="Vista previa del logo"></div>
+              <div class="pf-img-controls">
+                <label class="btn btn-ghost btn-sm pf-file-btn">📷 Subir logo<input id="setLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+                <button type="button" class="btn btn-ghost btn-sm" id="setLogoReset">↺ Usar logo original</button>
+                <p class="form-hint" id="setLogoHint">PNG, JPG o WEBP. Se ajusta a máximo 700 px y se guarda en este navegador.</p>
+                <p class="form-msg" id="setLogoMsg" role="status"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-block">
+          <h4 class="settings-h">Métodos de pago que ve el cliente</h4>
+          <div class="settings-checks">
+            <label class="settings-check"><input type="checkbox" id="setPayTransfer"><span><b>Transferencia / pago digital</b><br>Muestra las cuentas o llaves configuradas abajo cuando el cliente elige transferencia.</span></label>
+            <label class="settings-check"><input type="checkbox" id="setPayCash"><span><b>Efectivo</b><br>El cliente puede elegir pagar en efectivo al recibir.</span></label>
+          </div>
+        </section>
+
+        <section class="settings-block">
+          <div class="accounts-head">
+            <div>
+              <h4 class="settings-h">Cuentas bancarias o llaves para transferencias</h4>
+              <p class="form-hint">Agrega todas las cuentas o llaves que quieras mostrar al cliente. Puedes cambiar la cuenta actual y agregar otras con su banco, tipo, número y titular.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="addAccountBtn">＋ Agregar cuenta o llave</button>
+          </div>
+          <div id="accountsList" class="accounts-list"></div>
+          <p class="form-msg" id="accountsMsg" role="status"></p>
+        </section>
+
+        <p class="form-error" id="settingsError" role="alert"></p>
+        <p class="form-msg" id="settingsMsg" role="status"></p>
+        <div class="panel-modal-actions settings-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="settingsResetBtn">↺ Restaurar demo original</button>
+          <span class="pf-actions-spacer"></span>
+          <button type="button" class="btn btn-ghost" id="settingsCancelBtn">Cancelar</button>
+          <button type="submit" class="btn btn-gold" id="settingsSaveBtn">Guardar cambios</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

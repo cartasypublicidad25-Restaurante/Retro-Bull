@@ -16,6 +16,18 @@
     var el = document.getElementById(id);
     if(el) el.textContent = val;
   }
+  function brandInfo(){
+    try{ if(S.getSettings) return S.getSettings(); }catch(err){}
+    return { name:'Retro Bull', logo:'' };
+  }
+  function applyBusinessSettings(){
+    var st = brandInfo();
+    var img = document.querySelector('.topbar .brand img');
+    if(img){ img.src = st.logo || 'assets/logo.png'; img.alt = st.name; }
+    var brand = document.querySelector('.topbar .brand');
+    if(brand) brand.setAttribute('aria-label', st.name + ' · Cocina');
+  }
+
   function showAlert(text){
     var el = $('#kitchenAlert');
     if(!el) return;
@@ -93,7 +105,7 @@
         ? listos.map(kcardHtml).join('')
         : '<div class="kempty"><b>Aún no hay pedidos listos</b>Cuando marques “Listo” una comanda, quedará aquí para que Caja lo entregue.</div>';
     }
-    document.title = (cocina.length ? '(' + cocina.length + ') Comandas · ' : '') + 'Cocina — Retro Bull (DEMO)';
+    document.title = (cocina.length ? '(' + cocina.length + ') Comandas · ' : '') + 'Cocina — ' + brandInfo().name + ' (DEMO)';
   }
 
   function updateClock(){
@@ -121,6 +133,8 @@
       });
     }
 
+    applyBusinessSettings();
+    S.subscribeState(function(){ applyBusinessSettings(); render(latest); });
     S.subscribe(function(list){
       var cocinaNow = new Set(list.filter(function(o){ return o.status === 'cocina'; }).map(function(o){ return o.id; }));
       var nuevas = [];
