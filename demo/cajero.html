@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Caja">
 <meta name="application-name" content="Caja">
-<link rel="stylesheet" href="panel.css?v=20">
+<link rel="stylesheet" href="panel.css?v=22">
 </head>
 <body data-page="caja">
 
@@ -132,6 +132,7 @@
       </div>
       <div class="head-actions">
         <button class="btn btn-gold" id="simulateBtn" type="button" title="Crea un pedido de ejemplo sin abrir la carta del cliente">＋ Simular pedido</button>
+        <button class="btn btn-ghost" id="auditBtn" type="button" hidden>📜 Historial</button>
         <button class="btn btn-ghost" id="settingsBtn" type="button" hidden>⚙️ Negocio</button>
         <button class="btn btn-ghost" id="productsBtn" type="button" hidden>🍔 Productos</button>
         <button class="btn btn-ghost" id="purchasesBtn" type="button">🛒 Compras</button>
@@ -507,6 +508,7 @@
         </div>
       </form>
       <p class="form-msg" id="purchaseMsg" role="status"></p>
+      <p class="form-hint" id="purchasesRoleNote" hidden>Solo el administrador puede quitar o corregir compras. Tú puedes reportar los gastos del turno.</p>
       <div class="purchase-list" id="purchasesList"></div>
       <div class="purchase-total" id="purchasesTotals"></div>
       <div class="panel-modal-actions">
@@ -530,6 +532,30 @@
       <div class="invoice-list" id="invoiceList"></div>
       <div class="panel-modal-actions">
         <button type="button" class="btn btn-ghost" id="invListCloseBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL: HISTORIAL DE CAMBIOS / BITÁCORA (solo administrador, solo lectura)
+     ============================================================ -->
+<div class="modal" id="auditModal" aria-hidden="true">
+  <div class="panel-modal panel-modal-wide" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+    <div class="panel-modal-head">
+      <div><span class="panel-kicker">Administración · solo administrador</span><h3 id="auditTitle">Historial de cambios</h3></div>
+      <button type="button" class="icon-btn" id="auditCloseX" aria-label="Cerrar">×</button>
+    </div>
+    <div class="panel-modal-body">
+      <p class="form-hint">Registro de <b>solo lectura</b> con fecha y hora de cada cambio: productos y precios, logo, cuentas y métodos de pago, usuarios, descuentos, anulaciones, pedidos, pagos, compras, caja y cierres. <b>No tiene botón de borrar:</b> solo se conserva y crece.</p>
+      <div class="audit-toolbar">
+        <div class="audit-filters" id="auditFilters" role="tablist" aria-label="Filtrar historial"></div>
+      </div>
+      <p class="form-hint" id="auditSummary"></p>
+      <div class="audit-list" id="auditList"></div>
+      <div class="panel-modal-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="auditPrintBtn">🖨 Imprimir historial</button>
+        <button type="button" class="btn btn-gold" id="auditCloseBtn">Cerrar</button>
       </div>
     </div>
   </div>

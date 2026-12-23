@@ -112,6 +112,29 @@ En `../RETROBULL_VIDEOS_EXPLICATIVOS/` hay 4 videos verticales 1080×1920 (MP4, 
 - `04_cocina_comandas_y_listo.mp4` — para cocina: comandas solo con alimentos, notas resaltadas, marcar listo y volver a cocina.
 Los guiones completos y las portadas (`PORTADAS/`) están en `GUIONES.md`. Son piezas demo con sello DEMO, voz sintética local y sin música; para uso real hay que actualizar el QR/enlace y quitar el sello.
 
+## Cocina: historial de platos que salieron (fecha y hora)
+- En **Cocina**, debajo de las columnas “En cocina” y “Listos”, está la sección **📤 Salieron de cocina** (historial de hoy):
+  - Muestra los pedidos que ya se marcaron **Listo** o que ya fueron **Entregados** en el día, ordenados del más reciente al más antiguo.
+  - Cada tarjeta lleva: número de pedido, modo (Mesa 4, Para llevar, Domicilio), estado (**Listo** o **Entregado**), **fecha y hora en que quedó listo** (`kitchenReadyAt`), y si ya se entregó, **fecha y hora de entrega** (`deliveredAt`).
+  - Lista solo los **alimentos** con cantidad, nombre, “Para:” y observaciones (sin bebidas ni precios), más la nota de bebidas no incluidas.
+  - Sirve para responder si el cajero o un cliente pregunta por un pedido que ya salió, aunque ya se haya entregado.
+- Las tarjetas de **En cocina** y **Listos** muestran **fecha y hora completas**; al marcar Listo se guarda `kitchenReadyAt` y `kitchenReadyBy: "Cocina"` y se muestra “Listo: fecha y hora”. “Volver a cocina” limpia esos campos y devuelve el pedido a pendientes.
+- La **comanda impresa** y la tarjeta de pedido en Caja muestran **fecha y hora completas**; los recibos, cuentas, facturas, cierres y reportes ya incluyen sus fechas y horas.
+
+## Historial de cambios / bitácora (solo administrador, no se borra)
+- En Caja, el administrador tiene el botón **📜 Historial** (el cajero/mesero no lo ve ni puede abrirlo por código). Abre la bitácora de **solo lectura** de todo lo importante con **fecha y hora**, acción, detalle y usuario:
+  - Productos: agregado, modificado (precio anterior → nuevo, imagen, ingredientes, categoría, etc.), eliminado, restaurado y carta restaurada.
+  - Negocio y pagos: cambios de nombre, eslogan, ubicación, frase de portada, dirección, WhatsApp, logo, métodos de pago y cuentas/llaves (incluye bancos y números).
+  - Usuarios: agregado, desactivado/reactivado, clave restablecida y cambio de clave propio.
+  - Pedidos y cocina: pedido recibido, aceptado, enviado a cocina, marcado listo (con correo generado), entregado, anulado y reabierto.
+  - Pagos y descuentos: pago parcial o pago y entrega, descuento aplicado (tipo, monto y motivo) o quitado.
+  - Compras: compra registrada (con quién la reportó) y compra eliminada (solo admin).
+  - Caja: apertura y cierre de caja (con ventas, efectivo, transferencia, compras y diferencia).
+  - Reportes: carga/eliminación de cierres de ejemplo.
+- **Filtros** por categoría (Todo, Productos, Negocio y pagos, Usuarios, Descuentos, Pedidos, Pagos, Compras, Caja y cierres, Reportes, Sistema) y botón **🖨 Imprimir historial**.
+- **No tiene botón de borrar ni limpiar** y no existe API de borrado. “Reiniciar demo” (solo admin) conserva la bitácora y agrega el registro “Demo reiniciada”. En la demo, borrar los datos del navegador sí elimina todo el almacenamiento local; en producción la bitácora debe vivir en el servidor como registro append-only con retención/baja únicamente autorizada por el dueño.
+- **Compras y roles:** el cajero puede **registrar** compras/gastos del turno (queda con su nombre); **quitar** compras es solo del administrador. El cajero no ve Productos, Negocio, Historial, ni Reiniciar demo; no aplica descuentos ni anula/reabre.
+
 ## Links y QR (para cuando se publique con servidor real)
 - **Cliente (QR por mesa):** `https://tu-dominio.com/` o `https://tu-dominio.com/carta` → el QR de la mesa 4 apunta a `https://tu-dominio.com/carta?mesa=4` (la mesa ya llega escrita en el pedido). Se genera un QR por mesa (1, 2, 3…) y se imprime para cada mesa.
 - **Caja:** `https://tu-dominio.com/caja` (o subdominio `caja.tu-dominio.com`): link privado para el PC/tablet del mostrador, protegido con usuario y clave. No se pega en pared ni se comparte con clientes.

@@ -1162,3 +1162,55 @@ img{max-width:100%}
   .pf-logo-preview{width:100%;height:110px;flex-basis:auto}
   .settings-actions .btn{flex:1 1 40%;min-height:44px}
 }
+
+/* ===== Cocina: historial de platos que salieron ===== */
+.kout-section{margin-top:14px;background:linear-gradient(180deg,rgba(29,21,15,.78),rgba(16,11,8,.88));border:1px solid var(--line-soft);border-radius:16px;padding:14px 16px 16px}
+.kout-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kout-card{border:1px solid rgba(110,231,160,.28);background:rgba(110,231,160,.035);border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kout-card.is-delivered{border-color:var(--line-soft);background:rgba(255,255,255,.022)}
+.kout-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kout-code-wrap{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.kout-code{font-family:var(--display);font-size:22px;line-height:1;color:var(--gold);letter-spacing:.02em}
+.kout-mode{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--cream)}
+.kout-time{font-size:10px;line-height:1.45;color:var(--muted)}
+.kout-items{display:flex;flex-direction:column;gap:3px}
+.kout-item{font-size:12px;line-height:1.4;color:var(--cream)}
+.kout-item b{color:var(--gold);font-weight:800}
+.kout-tags{color:var(--muted);font-size:10.5px}
+.kout-card .kmeta{margin-top:1px}
+.kcard-time.ready{color:var(--green)}
+@media screen and (max-width:760px){
+  .kout-section{padding:12px 12px 14px}
+  .kout-list{grid-template-columns:1fr}
+  .kout-code{font-size:20px}
+  .kout-item{font-size:12.5px}
+}
+
+/* ===== Historial de cambios (bitácora admin) ===== */
+.audit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.audit-filters{display:flex;gap:6px;flex-wrap:wrap}
+.audit-chip{padding:8px 11px;font-size:9.5px}
+.audit-list{display:flex;flex-direction:column;gap:7px;max-height:52vh;overflow:auto;padding-right:2px}
+.audit-row{border:1px solid var(--line-soft);background:rgba(255,255,255,.025);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.audit-row-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.audit-kind{font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;border-radius:999px;padding:4px 7px;line-height:1;white-space:nowrap;color:var(--gold);border:1px solid rgba(255,194,74,.4);background:rgba(255,194,74,.08)}
+.audit-kind.k-producto{color:#8fd0ff;border-color:rgba(143,208,255,.4);background:rgba(143,208,255,.08)}
+.audit-kind.k-negocio{color:var(--gold);border-color:rgba(255,194,74,.45)}
+.audit-kind.k-usuario{color:#e2b8ff;border-color:rgba(226,184,255,.4);background:rgba(226,184,255,.07)}
+.audit-kind.k-descuento{color:#ffb37a;border-color:rgba(255,179,122,.4);background:rgba(255,179,122,.08)}
+.audit-kind.k-pago,.audit-kind.k-pedido{color:var(--green);border-color:rgba(110,231,160,.4);background:rgba(110,231,160,.07)}
+.audit-kind.k-compra{color:#ffb37a;border-color:rgba(255,179,122,.4);background:rgba(255,179,122,.07)}
+.audit-kind.k-caja{color:var(--cream);border-color:rgba(255,244,220,.28);background:rgba(255,244,220,.05)}
+.audit-action{font-size:11.5px;font-weight:700;color:var(--cream);line-height:1.25;overflow-wrap:anywhere}
+.audit-at{font-size:9.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.audit-detail{font-size:11px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.audit-by{font-size:9px;line-height:1.3;color:rgba(255,244,220,.5)}
+.audit-by b{color:var(--gold);font-weight:700}
+.audit-empty{font-size:11px;line-height:1.55;color:var(--muted);border:1px dashed var(--line-soft);border-radius:11px;padding:16px 12px;text-align:center}
+@media screen and (max-width:760px){
+  .audit-list{max-height:none}
+  .audit-at{margin-left:0;white-space:normal;width:100%;order:5}
+  .audit-chip{padding:9px 11px;min-height:38px}
+  .audit-row{padding:10px}
+  .audit-detail{font-size:11.5px}
+}

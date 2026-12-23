@@ -6,7 +6,7 @@
 <title>Inducción — Demo Carta Viva · Retro Bull</title>
 <meta name="theme-color" content="#0b0806">
 <link rel="icon" href="assets/logo.png">
-<link rel="stylesheet" href="panel.css?v=20">
+<link rel="stylesheet" href="panel.css?v=22">
 </head>
 <body>
 
@@ -96,6 +96,7 @@
         <li><b>📧 Correos</b>: avisos al cliente cuando el pedido está listo o fue enviado (demo con <code>mailto:</code>) y suscriptores de promociones</li>
         <li><b>🍔 Productos (solo admin):</b> cambia precios, nombres, fotos e ingredientes, y agrega productos nuevos con imagen que aparecen en la carta del cliente</li>
         <li><b>⚙️ Negocio (solo admin):</b> cambia el nombre, eslogan, frase de portada, logo, métodos de pago y <b>cuentas bancarias o llaves</b> (banco, tipo, número, titular y nota; puedes agregar varias) que ve el cliente al pagar por transferencia</li>
+        <li><b>📜 Historial (solo admin):</b> bitácora de solo lectura con fecha y hora de todos los cambios (productos, logo, cuentas, usuarios, descuentos, pedidos, pagos, compras y cierres). No tiene botón de borrar.</li>
         <li>Vista <b>móvil</b> para mesero, administrador, cocina y cliente</li>
       </ul>
       <a class="btn btn-gold" href="cajero.html">Abrir Caja</a>
@@ -110,6 +111,8 @@
         <li>Solo alimentos, con “Para:” y observaciones resaltadas</li>
         <li>“Marcar listo” y “Volver a cocina”</li>
         <li>Al marcar listo se genera el aviso por correo para el cliente</li>
+        <li><b>📤 Salieron de cocina:</b> historial del día con los platos que ya salieron (listos o entregados), fecha y hora en que estuvieron listos y hora de entrega</li>
+        <li>Fecha y hora completas en comandas, tarjetas y documentos</li>
       </ul>
       <a class="btn btn-gold" href="cocina.html">Abrir Cocina</a>
     </article>
@@ -122,10 +125,10 @@
         <li><span><b>Prepara la caja:</b> abre <b>Caja</b> (<code>admin</code> / <code>RetroBull2026</code>), escribe una base inicial (ej. $100.000) y pulsa <b>Abrir caja</b>. Deja Caja abierta en una pestaña.</span></li>
         <li><span><b>Cliente:</b> abre la <b>Carta cliente (QR Mesa 4)</b> en otra pestaña (o pulsa <b>＋ Simular pedido</b> en Caja). Agrega productos, escribe observaciones, activa “¿Piden en grupo?” si quieres, escribe tu correo y envía.</span></li>
         <li><span><b>Cajero acepta:</b> vuelve a Caja: suena el pedido nuevo. Pulsa <b>Aceptar pedido</b> (se abre la comanda de cocina), revisa <b>🧾 Cuenta</b> y luego <b>Enviar a cocina</b>.</span></li>
-        <li><span><b>Cocina:</b> abre <b>Cocina</b> en otra pestaña: aparece la comanda solo con alimentos. Pulsa <b>Marcar listo</b> y vuelve a Caja: el pedido está <b>Listo</b> y se generó el correo de aviso (míralo en <b>📧 Correos</b>).</span></li>
+        <li><span><b>Cocina:</b> abre <b>Cocina</b> en otra pestaña: aparece la comanda solo con alimentos. Pulsa <b>Marcar listo</b> y vuelve a Caja: el pedido está <b>Listo</b> y se generó el correo de aviso (míralo en <b>📧 Correos</b>). En <b>📤 Salieron de cocina</b> queda el historial del plato con fecha y hora.</span></li>
         <li><span><b>Cobrar:</b> en Caja pulsa <b>💳 Cobrar y entregar</b>. Prueba descuento, pago mixto o <b>Dividir cuenta</b>: asigna productos a Ana y Luis, o escribe $15.000 a Ana para que el resto se sume automáticamente a Luis. Cobra cada parte y entrega.</span></li>
         <li><span><b>Compras y cierre:</b> registra una compra en <b>🛒 Compras</b> (en efectivo baja la caja), mira <b>📦 Inventario</b>, pulsa <b>Cerrar caja</b> y revisa <b>📈 Reportes</b> (carga ejemplos si quieres ver el producto más vendido del mes).</span></li>
-        <li><span><b>Admin extra:</b> entra a <b>🍔 Productos</b> para cambiar precios/fotos o agregar productos, o a <b>⚙️ Negocio</b> para cambiar nombre, logo, métodos de pago y cuentas/llaves bancarias; mira cómo cambia la carta del cliente al instante.</span></li>
+        <li><span><b>Admin extra:</b> entra a <b>🍔 Productos</b> para cambiar precios/fotos o agregar productos, a <b>⚙️ Negocio</b> para cambiar nombre, logo, métodos de pago y cuentas/llaves bancarias, y a <b>📜 Historial</b> para revisar la bitácora con fecha y hora de todo lo modificado.</span></li>
       </ol>
     </div>
 

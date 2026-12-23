@@ -19,7 +19,7 @@ Demo funcional local (cliente + caja + cocina) publicada en:
 - Caja: https://abejorralfonda-hash.github.io/Retro-Bull/demo/cajero.html
 - Cocina (solo comandas): https://abejorralfonda-hash.github.io/Retro-Bull/demo/cocina.html
 
-El administrador puede cambiar productos/precios/fotos, logo, nombre del negocio, métodos de pago y cuentas o llaves bancarias desde **🍔 Productos** y **⚙️ Negocio** (solo admin).
+El administrador puede cambiar productos/precios/fotos, logo, nombre del negocio, métodos de pago y cuentas o llaves bancarias desde **🍔 Productos** y **⚙️ Negocio**, y revisar la bitácora de solo lectura con fecha y hora en **📜 Historial** (solo admin). En **Cocina** hay historial de platos que salieron durante el día. El cajero solo vende y registra compras/gastos; no modifica configuración ni quita compras.
 
 **Caja y Cocina son instalables como app (PWA)** desde Chrome/Edge (`Instalar app`) o Safari (`Agregar al Dock` / `Agregar a pantalla de inicio`). La carta del cliente es solo link/QR (no se instala).
 

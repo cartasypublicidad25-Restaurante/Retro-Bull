@@ -17,6 +17,7 @@
   var SUBS_KEY = 'rb_demo_subscribers_v2';
   var CATALOG_KEY = 'rb_demo_catalog_v1';
   var SETTINGS_KEY = 'rb_demo_settings_v2';
+  var AUDIT_KEY = 'rb_demo_audit_v2';
 
   var STATUS = {
     nuevo:     { label:'Nuevo',      cls:'nuevo',     rank:0 },
@@ -28,6 +29,33 @@
   };
 
   var ROLE_LABELS = { admin:'Administrador', cajero:'Cajero' };
+
+  // ===== Bitácora de cambios (solo se agrega; no tiene borrado desde la app) =====
+  function loadAudit(){
+    try{
+      var arr = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    }catch(err){ return []; }
+  }
+  function saveAudit(list){
+    try{ localStorage.setItem(AUDIT_KEY, JSON.stringify(list)); }catch(err){}
+  }
+  function auditAdd(kind, action, detail, by, at){
+    var rec = {
+      id: 'LOG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+      at: (at && isFinite(new Date(at).getTime())) ? new Date(at).toISOString() : new Date().toISOString(),
+      kind: String(kind || 'sistema').slice(0, 30),
+      action: String(action || '').slice(0, 80),
+      detail: String(detail || '').slice(0, 420),
+      by: String(by || 'Sistema').slice(0, 60)
+    };
+    var list = loadAudit();
+    list.unshift(rec);
+    if(list.length > 2000) list = list.slice(0, 2000);
+    saveAudit(list);
+    return rec;
+  }
+  function listAudit(){ return loadAudit(); }
 
   // ===== Catálogo de la carta: base editable por el administrador (precios, productos, imágenes, ingredientes) =====
   var GROUP_INFO = {
@@ -257,7 +285,7 @@
     if(isDrink){ portion = ''; time = ''; pair = ''; }
     return { ok:true, value:{ name:name, price:price, group:group, desc:desc, badge:badge, ingredients:ingredients, img:img, portion:portion, time:time, pair:pair } };
   }
-  function catAdd(data){
+  function catAdd(data, by){
     var v = catValidateInput(data || {}, null, true);
     if(!v.ok) return v;
     var st = catLoad();
@@ -272,10 +300,11 @@
     st.custom.push(p);
     var saved = catSave(st);
     if(!saved.ok) return saved;
+    auditAdd('producto', 'Producto agregado', '"' + p.name + '" · ' + money(p.price) + ' · ' + (GROUP_INFO[p.group] ? GROUP_INFO[p.group].cat : p.group) + ' · ' + p.ingredients.length + ' ingredientes' + (p.img ? ' · con imagen' : ''), by || 'Administrador');
     notifyState();
     return { ok:true, product: catGetProduct(id) };
   }
-  function catUpdate(id, patch){
+  function catUpdate(id, patch, by){
     var cur = catGetProduct(id);
     if(!cur) return { ok:false, error:'Producto no encontrado.' };
     var st = catLoad();
@@ -309,30 +338,47 @@
     }
     var saved = catSave(st);
     if(!saved.ok) return saved;
+    var labels = [];
+    if(changed.name) labels.push('nombre: "' + cur.name + '" → "' + changed.name + '"');
+    if(changed.price) labels.push('precio: ' + money(cur.price) + ' → ' + money(changed.price));
+    if(changed.group) labels.push('categoría: ' + (GROUP_INFO[cur.group] ? GROUP_INFO[cur.group].cat : cur.group) + ' → ' + (GROUP_INFO[changed.group] ? GROUP_INFO[changed.group].cat : changed.group));
+    if(changed.img) labels.push('imagen actualizada');
+    if(changed.ingredients) labels.push('ingredientes actualizados (' + changed.ingredients.length + ')');
+    if(changed.desc) labels.push('descripción actualizada');
+    if(changed.badge) labels.push('etiqueta actualizada');
+    if(changed.portion) labels.push('porción: ' + changed.portion);
+    if(changed.time) labels.push('tiempo: ' + changed.time);
+    if(changed.pair) labels.push('maridaje actualizado');
+    auditAdd('producto', 'Producto modificado', '"' + cur.name + '" · ' + (labels.join('; ') || 'cambios'), by || 'Administrador');
     notifyState();
     return { ok:true, changed:true, product: catGetProduct(id) };
   }
-  function catRemove(id){
+  function catRemove(id, by){
     var st = catLoad();
     var before = st.custom.length;
+    var doomed = st.custom.filter(function(c){ return c.id === id; })[0];
     st.custom = st.custom.filter(function(c){ return c.id !== id; });
     if(st.custom.length === before) return { ok:false, error:'Solo puedes eliminar los productos que agregaste tú. Los originales se restauran.' };
     var saved = catSave(st);
     if(!saved.ok) return saved;
+    auditAdd('producto', 'Producto eliminado', '"' + (doomed ? doomed.name : id) + '" · producto personalizado', by || 'Administrador');
     notifyState();
     return { ok:true };
   }
-  function catRestore(id){
+  function catRestore(id, by){
     var st = catLoad();
     if(!st.overrides[id]) return { ok:false, error:'Este producto no tiene cambios para restaurar.' };
+    var cur = catGetProduct(id);
     delete st.overrides[id];
     var saved = catSave(st);
     if(!saved.ok) return saved;
+    auditAdd('producto', 'Producto restaurado', '"' + (cur ? cur.name : id) + '" volvió a la versión original', by || 'Administrador');
     notifyState();
     return { ok:true };
   }
-  function catReset(){
+  function catReset(by){
     try{ localStorage.removeItem(CATALOG_KEY); }catch(err){}
+    auditAdd('producto', 'Carta restaurada', 'Se quitaron productos agregados y cambios; carta original restaurada', by || 'Administrador');
     notifyState();
     return { ok:true };
   }
@@ -410,6 +456,7 @@
     }
     orders.unshift(o);
     if(o.promoOptIn && o.email){ try{ addSubscriber(o.email, orderCustomerName(o), 'pedido'); }catch(err){} }
+    auditAdd('pedido', 'Pedido recibido', shortId(o.id) + ' · ' + modeLabel(o) + ' · Total ' + money(orderPayable(o)) + ' · Pago solicitado: ' + (o.payment || 'Efectivo') + (o.email ? ' · Correo: ' + o.email : ''), o.source === 'cliente' ? 'Cliente' : (o.source === 'simulado' ? 'Simulación demo' : 'Sistema'), o.createdAt);
     commit();
     return o;
   }
@@ -418,11 +465,51 @@
     var idx = -1;
     for(var i = 0; i < orders.length; i++){ if(orders[i].id === id){ idx = i; break; } }
     if(idx < 0) return null;
-    var prevStatus = orders[idx].status;
-    orders[idx] = Object.assign({}, orders[idx], patch, { updatedAt: new Date().toISOString() });
+    var old = Object.assign({}, orders[idx]);
+    var prevStatus = old.status;
+    var now = new Date().toISOString();
+    orders[idx] = Object.assign({}, orders[idx], patch, { updatedAt: now });
     var updated = orders[idx];
     if(prevStatus !== 'listo' && updated.status === 'listo'){
       try{ createReadyEmail(updated); }catch(err){}
+    }
+    var label = shortId(updated.id) + ' · ' + modeLabel(updated);
+    // Cambios de estado
+    if(prevStatus !== updated.status){
+      if(updated.status === 'aceptado'){
+        auditAdd('pedido', 'Pedido aceptado', label, updated.acceptedBy || 'Caja', updated.acceptedAt || now);
+      } else if(updated.status === 'cocina'){
+        auditAdd('pedido', 'Enviado a cocina', label + ' · comanda generada para cocina', updated.sentToKitchenBy || 'Caja', updated.sentToKitchenAt || now);
+      } else if(updated.status === 'listo'){
+        auditAdd('pedido', 'Pedido marcado listo', label + (updated.email ? ' · aviso por correo generado para ' + updated.email : ''), updated.kitchenReadyBy || 'Cocina', updated.kitchenReadyAt || now);
+      } else if(updated.status === 'entregado'){
+        var pt = paymentTotals(updated);
+        auditAdd('pedido', 'Pedido entregado', label + ' · Total ' + money(orderPayable(updated)) + ' · Efectivo ' + money(pt.cash) + ' · Transferencia ' + money(pt.transfer), updated.deliveredBy || 'Caja', updated.deliveredAt || now);
+      } else if(updated.status === 'cancelado'){
+        auditAdd('pedido', 'Pedido anulado', label + (updated.cancelReason ? ' · Motivo: ' + updated.cancelReason : ''), updated.cancelledBy || 'Administrador', now);
+      } else if(updated.status === 'nuevo' && prevStatus === 'cancelado'){
+        auditAdd('pedido', 'Pedido reabierto', label, updated.reopenedBy || updated.cancelledBy || 'Administrador', now);
+      }
+    }
+    // Pagos nuevos (incluye pagos parciales de cuenta dividida)
+    var oldPays = orderPayments(old);
+    var newPays = orderPayments(updated);
+    if(newPays.length > oldPays.length){
+      newPays.slice(oldPays.length).forEach(function(p){
+        var who = p.person ? p.person : 'Pago';
+        auditAdd('pago', updated.status === 'entregado' ? 'Pago y entrega' : 'Pago parcial recibido',
+          shortId(updated.id) + ' · ' + who + ' · ' + (p.method === 'Transferencia' ? 'Transferencia' : 'Efectivo') + ' · ' + money(p.amount),
+          p.by || updated.deliveredBy || 'Caja', p.at || now);
+      });
+    }
+    // Descuentos
+    var prevDisc = orderDiscount(old), newDisc = orderDiscount(updated);
+    var discChanged = prevDisc !== newDisc || old.discountType !== updated.discountType || old.discountValue !== updated.discountValue || old.discountReason !== updated.discountReason;
+    if(newDisc > 0 && discChanged){
+      var dtype = updated.discountType === 'percent' ? (updated.discountValue + '%') : 'monto';
+      auditAdd('descuento', 'Descuento aplicado', shortId(updated.id) + ' · ' + dtype + ' · −' + money(newDisc) + (updated.discountReason ? ' · Motivo: ' + updated.discountReason : ''), updated.discountBy || 'Administrador', updated.discountAt || now);
+    } else if(prevDisc > 0 && newDisc === 0){
+      auditAdd('descuento', 'Descuento quitado', shortId(updated.id) + ' · antes −' + money(prevDisc) + (old.discountReason ? ' · Motivo: ' + old.discountReason : ''), updated.discountRemovedBy || 'Administrador', now);
     }
     commit();
     return updated;
@@ -439,7 +526,8 @@
   }
 
   // Reinicia TODA la demo: pedidos, usuarios (se vuelven a crear los de ejemplo), turno y cierres.
-  function resetAll(){
+  // La bitácora (AUDIT_KEY) NO se borra: se conserva y registra el reinicio.
+  function resetAll(by){
     orders = [];
     try{
       localStorage.removeItem(KEY);
@@ -453,6 +541,7 @@
       localStorage.removeItem(CATALOG_KEY);
       localStorage.removeItem(SETTINGS_KEY);
     }catch(err){}
+    auditAdd('sistema', 'Demo reiniciada', 'Se borraron pedidos, usuarios, turno, cierres, correos y configuración de la demo. La bitácora se conserva.', by || 'Administrador');
     readyPromise = null;
     commit();
   }
@@ -774,6 +863,7 @@
       purchases: []
     };
     try{ localStorage.setItem(SHIFT_KEY, JSON.stringify(s)); }catch(err){}
+    auditAdd('caja', 'Caja abierta', 'Base inicial ' + money(s.base) + ' · turno iniciado', s.openedByName || s.openedBy || 'Caja', s.openedAt);
     notifyState();
     return s;
   }
@@ -856,16 +946,19 @@
     };
     sh.purchases.push(p);
     try{ localStorage.setItem(SHIFT_KEY, JSON.stringify(sh)); }catch(err){}
+    auditAdd('compra', 'Compra registrada', p.desc + ' · ' + money(p.amount) + ' · ' + p.method + (p.note ? ' · ' + p.note : ''), p.by || 'Caja', p.at);
     notifyState();
     return { ok:true, purchase: p };
   }
-  function removePurchase(id){
+  function removePurchase(id, by){
     var sh = getShift();
     if(!sh || !Array.isArray(sh.purchases)) return { ok:false, error:'No hay una caja abierta.' };
     var before = sh.purchases.length;
+    var doomed = sh.purchases.filter(function(p){ return p.id === id; })[0];
     sh.purchases = sh.purchases.filter(function(p){ return p.id !== id; });
     if(sh.purchases.length === before) return { ok:false, error:'Compra no encontrada.' };
     try{ localStorage.setItem(SHIFT_KEY, JSON.stringify(sh)); }catch(err){}
+    if(doomed) auditAdd('compra', 'Compra eliminada', doomed.desc + ' · ' + money(doomed.amount) + ' · ' + doomed.method, by || 'Administrador');
     notifyState();
     return { ok:true };
   }
@@ -942,6 +1035,7 @@
     }catch(err){}
     // El turno se cierra sin pedidos activos (se valida en Caja). Conservamos solo activos por seguridad.
     orders = orders.filter(function(o){ return ['nuevo','aceptado','cocina','listo'].indexOf(o.status) >= 0; });
+    auditAdd('caja', 'Cierre de caja guardado', 'Cierre #' + closure.number + ' · Ventas ' + money(closure.totalSales) + ' · Efectivo ' + money(closure.cashSales) + ' · Transferencia ' + money(closure.transferSales) + ' · Compras ' + money(closure.purchaseTotal) + ' · ' + (closure.difference === 0 ? 'Cuadra' : (closure.difference > 0 ? 'Sobran ' + money(closure.difference) : 'Faltan ' + money(-closure.difference))), closure.closedByName || closure.closedBy || 'Caja', closure.closedAt);
     commit();
     return closure;
   }
@@ -1046,7 +1140,7 @@
     };
   }
 
-  function addExampleClosures(){
+  function addExampleClosures(by){
     var closures = listClosures().filter(function(c){ return !c.example; });
     var maxNum = 0;
     closures.forEach(function(c){ if((c.number || 0) > maxNum) maxNum = c.number; });
@@ -1060,14 +1154,16 @@
     });
     closures.sort(function(a, b){ return new Date(b.closedAt).getTime() - new Date(a.closedAt).getTime(); });
     try{ localStorage.setItem(CLOSURES_KEY, JSON.stringify(closures)); }catch(err){}
+    auditAdd('reporte', 'Cierres de ejemplo cargados', added + ' cierres de ejemplo para probar reportes', by || 'Administrador');
     notifyState();
     return added;
   }
-  function removeExampleClosures(){
+  function removeExampleClosures(by){
     var closures = listClosures();
     var kept = closures.filter(function(c){ return !c.example; });
     var removed = closures.length - kept.length;
     try{ localStorage.setItem(CLOSURES_KEY, JSON.stringify(kept)); }catch(err){}
+    auditAdd('reporte', 'Cierres de ejemplo quitados', removed + ' cierres de ejemplo eliminados', by || 'Administrador');
     notifyState();
     return removed;
   }
@@ -1178,7 +1274,8 @@
     return settingsClone(settingsLoad());
   }
 
-  function saveSettings(data){
+  function saveSettings(data, by){
+    var prevSettings = settingsLoad();
     var src = (data && typeof data === 'object') ? data : {};
     var name = settingsText(src.name, 40);
     if(name.length < 2) return { ok:false, error:'Escribe el nombre del negocio (mínimo 2 letras).' };
@@ -1218,12 +1315,31 @@
     var out = { name:name, tagline:tagline, location:location, heroSlogan:heroSlogan, address:address, whatsapp:whatsapp, logo:logo, payment:payment, accounts:accounts };
     try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); }
     catch(err){ return { ok:false, error:'No se pudo guardar en este navegador (espacio lleno). Prueba con un logo más liviano.' }; }
+    var parts = [];
+    if(prevSettings.name !== out.name) parts.push('nombre: "' + prevSettings.name + '" → "' + out.name + '"');
+    if(prevSettings.tagline !== out.tagline) parts.push('eslogan: "' + out.tagline + '"');
+    if(prevSettings.location !== out.location) parts.push('ubicación: "' + out.location + '"');
+    if(prevSettings.heroSlogan !== out.heroSlogan) parts.push('frase de portada: "' + out.heroSlogan + '"');
+    if(prevSettings.address !== out.address) parts.push('dirección actualizada');
+    if(prevSettings.whatsapp !== out.whatsapp) parts.push('WhatsApp de recibos: ' + out.whatsapp);
+    if(prevSettings.logo !== out.logo) parts.push(out.logo ? 'logo actualizado' : 'logo original restaurado');
+    if(prevSettings.payment.cash !== out.payment.cash || prevSettings.payment.transfer !== out.payment.transfer){
+      var methods = [];
+      if(out.payment.cash) methods.push('Efectivo');
+      if(out.payment.transfer) methods.push('Transferencia');
+      parts.push('métodos de pago: ' + (methods.join(' + ') || 'ninguno'));
+    }
+    if(JSON.stringify(prevSettings.accounts) !== JSON.stringify(out.accounts)){
+      parts.push('cuentas/llaves (' + out.accounts.length + '): ' + out.accounts.map(function(a){ return (a.bank ? a.bank + ' ' : '') + a.type + ' ' + a.number; }).join(' | '));
+    }
+    if(parts.length) auditAdd('negocio', 'Configuración modificada', parts.join('; '), by || 'Administrador');
     notifyState();
     return { ok:true, settings: settingsClone(out) };
   }
 
-  function resetSettings(){
+  function resetSettings(by){
     try{ localStorage.removeItem(SETTINGS_KEY); }catch(err){}
+    auditAdd('negocio', 'Configuración restaurada', 'Marca, logo, métodos de pago y cuentas/llaves volvieron a los valores originales de la demo', by || 'Administrador');
     notifyState();
     return { ok:true };
   }
@@ -1329,6 +1445,9 @@
     getSettings: getSettings,
     saveSettings: saveSettings,
     resetSettings: resetSettings,
+    // bitácora de cambios (solo agregar; sin borrado desde la app)
+    listAudit: listAudit,
+    logAudit: auditAdd,
     list: function(){ return orders.slice(); },
     get: get,
     add: add,

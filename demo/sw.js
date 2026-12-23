@@ -4,7 +4,7 @@
    necesitan servidor (esta demo usa localStorage del navegador). */
 'use strict';
 
-const VERSION = 'cartaviva-staff-20261222-2';
+const VERSION = 'cartaviva-staff-20261222-4';
 const CORE = [
   './cajero.html',
   './cocina.html',
@@ -12,7 +12,7 @@ const CORE = [
   './cocina.js',
   './demo-shared.js',
   './pwa.js',
-  './panel.css?v=20',
+  './panel.css?v=22',
   './assets/logo.png',
   './icons/caja-180.png',
   './icons/caja-192.png',

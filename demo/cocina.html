@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cocina">
 <meta name="application-name" content="Cocina">
-<link rel="stylesheet" href="panel.css?v=20">
+<link rel="stylesheet" href="panel.css?v=22">
 </head>
 <body data-page="cocina">
 
@@ -58,6 +58,15 @@
       <div class="kcol-cards" id="readyCards" aria-live="polite"></div>
     </section>
   </div>
+
+  <section class="kout-section" aria-label="Historial de platos que salieron de cocina">
+    <div class="kcol-head">
+      <h2>📤 Salieron de cocina <span id="countSalieron">0</span></h2>
+      <span class="demo-pill">Historial de hoy</span>
+    </div>
+    <p class="kcol-sub">Platos que ya salieron (listos o entregados), con fecha y hora. Sirve para responder si en caja o un cliente preguntan por un pedido.</p>
+    <div class="kout-list" id="outCards" aria-live="polite"></div>
+  </section>
 
   <div class="side-card" style="margin-top:14px">
     <p class="demo-warn" style="margin-top:0"><b>Demo local:</b> esta pantalla comparte los pedidos con Caja solo entre pestañas de este mismo navegador. No muestra precios, no cobra y no imprime. En la versión real, Caja y Cocina estarían conectadas por un servidor y podrían estar en equipos distintos.</p>

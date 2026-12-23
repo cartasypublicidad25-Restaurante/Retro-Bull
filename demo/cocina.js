@@ -47,6 +47,53 @@
     return /^(soda|gas)-/.test(id);
   }
 
+  function sameLocalDay(iso, ref){
+    try{
+      var d = new Date(iso); if(!isFinite(d.getTime())) return false;
+      return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth() && d.getDate() === ref.getDate();
+    }catch(err){ return false; }
+  }
+
+  function foodItemsHtml(items, inline){
+    return (items || []).map(function(it){
+      var tags = [];
+      if(it.guest) tags.push('Para: ' + esc(it.guest));
+      if(it.note) tags.push('⚠ ' + esc(it.note));
+      if(inline){
+        return '<div class="kout-item"><b>' + esc(it.qty) + '×</b> ' + esc(it.name) +
+          (tags.length ? ' <span class="kout-tags">(' + tags.join(' · ') + ')</span>' : '') + '</div>';
+      }
+      return '<div class="k-item">' +
+        '<span class="k-qty">' + esc(it.qty) + '×</span>' +
+        '<div><div class="k-name">' + esc(it.name) + '</div>' +
+        (tags.length ? '<div class="k-tags">' + (it.guest ? '<span class="k-tag guest">Para: ' + esc(it.guest) + '</span>' : '') + (it.note ? '<span class="k-tag note">⚠ ' + esc(it.note) + '</span>' : '') + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function outCardHtml(o){
+    var allItems = o.items || [];
+    var foods = allItems.filter(function(it){ return !isDrinkItem(it); });
+    var hiddenDrinks = allItems.length - foods.length;
+    var delivered = o.status === 'entregado';
+    var readyAt = o.kitchenReadyAt || (o.status === 'listo' ? (o.updatedAt || o.createdAt) : '');
+    var times = [];
+    if(readyAt) times.push('Listo: ' + S.fmtDateTime(readyAt));
+    if(delivered && o.deliveredAt) times.push('Entregado: ' + S.fmtDateTime(o.deliveredAt));
+    else if(delivered) times.push('Entregado');
+    var items = foods.length ? foodItemsHtml(foods, true) : '<div class="kout-item kmeta">Solo bebidas · sin alimentos para cocina</div>';
+    return '<article class="kout-card' + (delivered ? ' is-delivered' : '') + '" data-id="' + esc(o.id) + '">' +
+      '<div class="kout-head">' +
+        '<div class="kout-code-wrap"><span class="kout-code">' + esc(S.shortId(o.id)) + '</span><span class="kout-mode">' + S.modeIcon(o) + ' ' + esc(S.modeLabel(o)) + '</span></div>' +
+        (delivered ? '<span class="status-pill entregado">Entregado</span>' : '<span class="status-pill listo">Listo</span>') +
+      '</div>' +
+      '<div class="kout-time">' + esc(times.join(' · ')) + '</div>' +
+      '<div class="kout-items">' + items + '</div>' +
+      (hiddenDrinks > 0 ? '<div class="kmeta">Cocina solo alimentos · ' + hiddenDrinks + ' bebida' + (hiddenDrinks === 1 ? '' : 's') + ' no incluida' + (hiddenDrinks === 1 ? '' : 's') + '.</div>' : '') +
+    '</article>';
+  }
+
   function kcardHtml(o){
     var st = S.statusInfo(o.status);
     var allItems = o.items || [];
@@ -75,7 +122,8 @@
         '<div>' +
           '<div class="kcard-code">' + esc(S.shortId(o.id)) + '</div>' +
           '<div class="kcard-mode">' + S.modeIcon(o) + ' ' + esc(S.modeLabel(o)) + '</div>' +
-          '<div class="kcard-time">' + esc(S.fmtTime(o.createdAt)) + ' · ' + esc(S.elapsed(o.createdAt)) + '</div>' +
+          '<div class="kcard-time">' + esc(S.fmtDateTime(o.createdAt)) + ' · ' + esc(S.elapsed(o.createdAt)) + '</div>' +
+          (o.status === 'listo' && o.kitchenReadyAt ? '<div class="kcard-time ready">Listo: ' + esc(S.fmtDateTime(o.kitchenReadyAt)) + '</div>' : '') +
         '</div>' +
         '<span class="status-pill ' + st.cls + '">' + esc(st.label) + '</span>' +
       '</div>' +
@@ -105,6 +153,23 @@
         ? listos.map(kcardHtml).join('')
         : '<div class="kempty"><b>Aún no hay pedidos listos</b>Cuando marques “Listo” una comanda, quedará aquí para que Caja lo entregue.</div>';
     }
+    var now = new Date();
+    var salieron = list.filter(function(o){
+      if(o.status !== 'listo' && o.status !== 'entregado') return false;
+      var ref = o.kitchenReadyAt || (o.status === 'listo' ? (o.updatedAt || o.createdAt) : (o.deliveredAt || o.updatedAt));
+      return !!ref && sameLocalDay(ref, now);
+    }).sort(function(a, b){
+      var ta = new Date(a.kitchenReadyAt || a.deliveredAt || a.updatedAt || a.createdAt).getTime();
+      var tb = new Date(b.kitchenReadyAt || b.deliveredAt || b.updatedAt || b.createdAt).getTime();
+      return tb - ta;
+    });
+    setText('countSalieron', salieron.length);
+    var outEl = $('#outCards');
+    if(outEl){
+      outEl.innerHTML = salieron.length
+        ? salieron.map(outCardHtml).join('')
+        : '<div class="kempty"><b>Aún no hay platos salidos hoy</b>Cuando marques una comanda como “Listo”, quedará aquí con la hora para consultarla después.</div>';
+    }
     document.title = (cocina.length ? '(' + cocina.length + ') Comandas · ' : '') + 'Cocina — ' + brandInfo().name + ' (DEMO)';
   }
 
@@ -128,8 +193,8 @@
         if(!btn) return;
         var id = btn.dataset.id, act = btn.dataset.act;
         if(!id || !S.get(id)) return;
-        if(act === 'listo') S.update(id, { status:'listo' });
-        else if(act === 'volver') S.update(id, { status:'cocina' });
+        if(act === 'listo') S.update(id, { status:'listo', kitchenReadyAt: new Date().toISOString(), kitchenReadyBy: 'Cocina' });
+        else if(act === 'volver') S.update(id, { status:'cocina', kitchenReadyAt:'', kitchenReadyBy:'', kitchenReturnedAt: new Date().toISOString() });
       });
     }
 

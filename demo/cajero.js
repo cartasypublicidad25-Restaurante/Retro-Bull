@@ -116,7 +116,7 @@
     syncBodyScroll();
   }
   function closeAllModalsExceptPrint(){
-    ['#closeModal','#inventoryModal','#purchasesModal','#usersModal','#payModal','#invoicesModal','#reportsModal','#emailsModal','#productsModal','#settingsModal'].forEach(function(id){
+    ['#closeModal','#inventoryModal','#purchasesModal','#usersModal','#payModal','#invoicesModal','#reportsModal','#emailsModal','#productsModal','#settingsModal','#auditModal'].forEach(function(id){
       var el = $(id);
       if(el && el.classList.contains('show')) closeModalEl(el);
     });
@@ -199,7 +199,7 @@
     else if(o.status === 'listo') hint = '<div class="order-hint">Listo para cobrar y entregar. Abre el cobro para pago completo, mixto o <b>dividir la cuenta</b>.</div>';
     else if(o.status === 'cancelado') hint = '<div class="order-hint">Pedido cancelado. Puedes reabrirlo si fue un error.</div>';
     else if(o.status === 'entregado'){
-      hint = '<div class="order-hint">Entregado' + (o.deliveredBy ? ' por <b>' + esc(o.deliveredBy) + '</b>' : '') + ' · ' + esc(S.fmtTime(o.deliveredAt || o.updatedAt)) + '</div>';
+      hint = '<div class="order-hint">Entregado' + (o.deliveredBy ? ' por <b>' + esc(o.deliveredBy) + '</b>' : '') + ' · ' + esc(S.fmtDateTime(o.deliveredAt || o.updatedAt)) + '</div>';
     }
 
     // Resumen de pagos / descuento
@@ -233,7 +233,7 @@
       '<div class="order-head">' +
         '<div>' +
           '<div class="order-code">' + esc(S.shortId(o.id)) + '</div>' +
-          '<div class="order-when">' + esc(S.fmtTime(o.createdAt)) + ' · ' + esc(S.elapsed(o.createdAt)) + '</div>' +
+          '<div class="order-when">' + esc(S.fmtDateTime(o.createdAt)) + ' · ' + esc(S.elapsed(o.createdAt)) + '</div>' +
         '</div>' +
         '<span class="status-pill ' + st.cls + '">' + esc(st.label) + '</span>' +
       '</div>' +
@@ -303,6 +303,10 @@
     if(pbtn) pbtn.hidden = currentUser.role !== 'admin';
     var sbtn = $('#settingsBtn');
     if(sbtn) sbtn.hidden = currentUser.role !== 'admin';
+    var rbtn = $('#resetBtn');
+    if(rbtn) rbtn.hidden = currentUser.role !== 'admin';
+    var abtn = $('#auditBtn');
+    if(abtn) abtn.hidden = currentUser.role !== 'admin';
   }
 
   function renderSession(){
@@ -358,6 +362,7 @@
     if($('#reportsModal') && $('#reportsModal').classList.contains('show')) renderReports();
     updateEmailsCount();
     if($('#emailsModal') && $('#emailsModal').classList.contains('show')) renderEmailsModal();
+    if($('#auditModal') && $('#auditModal').classList.contains('show') && isAdmin()) renderAuditModal();
   }
 
   function renderFromLatest(){
@@ -652,7 +657,7 @@
     return '<div class="comanda-top"><span class="comanda-tag">Comanda de cocina</span><span class="comanda-demo">Demo</span></div>' +
       '<div class="comanda-code">' + esc(S.shortId(o.id)) + '</div>' +
       '<div class="comanda-mode">' + S.modeIcon(o) + ' ' + esc(S.modeLabel(o)) + '</div>' +
-      '<div class="comanda-meta">' + esc(S.fmtTime(o.createdAt)) + ' · ' + esc(S.fmtDate(o.createdAt)) + ' · Solo alimentos (sin bebidas)</div>' +
+      '<div class="comanda-meta">' + esc(S.fmtDateTime(o.createdAt)) + ' · Solo alimentos (sin bebidas)</div>' +
       '<hr class="ticket-sep">' +
       '<div class="comanda-items">' + itemsHtml + '</div>' +
       '<hr class="ticket-sep">' +
@@ -1519,7 +1524,7 @@
     }
     var reason = ($('#payDiscountReason').value || '').trim().slice(0, 60);
     if(amount <= 0){
-      S.update(o.id, { discountAmount:0, discountType:type, discountValue:0, discountReason:'', discountBy:'', discountAt:'' });
+      S.update(o.id, { discountAmount:0, discountType:type, discountValue:0, discountReason:'', discountBy:'', discountAt:'', discountRemovedBy: currentUser ? currentUser.name : '' });
     } else {
       S.update(o.id, { discountAmount:amount, discountType:type, discountValue:value, discountReason:reason, discountBy:currentUser.name, discountAt:new Date().toISOString() });
     }
@@ -1536,7 +1541,7 @@
       showMsg('payDiscountMsg', 'Ya hay pagos parciales de una cuenta dividida. Termina de cobrar antes de quitar el descuento.', true);
       return;
     }
-    S.update(o.id, { discountAmount:0, discountType:'', discountValue:0, discountReason:'', discountBy:'', discountAt:'' });
+    S.update(o.id, { discountAmount:0, discountType:'', discountValue:0, discountReason:'', discountBy:'', discountAt:'', discountRemovedBy: currentUser ? currentUser.name : '' });
     if(splitPaidCount() === 0){ payState.parts = []; if(payState.mode === 'split') ensureSplitParts(true); }
     syncDiscountInputsFromOrder();
     renderPayAll();
@@ -2327,6 +2332,7 @@
     if(!purchases.length){
       listEl.innerHTML = '<div class="purchase-empty">Aún no has registrado compras en este turno. Escribe arriba qué compraste y su costo.</div>';
     } else {
+      var admin = isAdmin();
       listEl.innerHTML = purchases.slice().sort(function(a, b){ return new Date(b.at).getTime() - new Date(a.at).getTime(); }).map(function(p){
         var isTr = p.method === 'Transferencia';
         return '<div class="purchase-row" data-purchase-id="' + esc(p.id) + '">' +
@@ -2334,7 +2340,7 @@
             '<span class="pr-sub">' + esc(S.fmtTime(p.at)) + (p.by ? ' · ' + esc(p.by) : '') + (p.note ? ' · ' + esc(p.note) : '') + '</span></div>' +
           '<span class="pr-method ' + (isTr ? 'transfer' : 'cash') + '">' + (isTr ? '📲 Transferencia' : '💵 Efectivo') + '</span>' +
           '<span class="pr-amount">' + money(p.amount) + '</span>' +
-          '<button type="button" class="pr-remove" data-purchase-remove="' + esc(p.id) + '">Quitar</button>' +
+          (admin ? '<button type="button" class="pr-remove" data-purchase-remove="' + esc(p.id) + '">Quitar</button>' : '') +
         '</div>';
       }).join('');
     }
@@ -2345,6 +2351,8 @@
   function openPurchasesModal(){
     if(!currentShift || !currentUser) return;
     showMsg('purchaseMsg', '', false);
+    var roleNote = $('#purchasesRoleNote');
+    if(roleNote) roleNote.hidden = isAdmin();
     renderPurchases();
     openModalEl('#purchasesModal');
   }
@@ -2697,6 +2705,92 @@
     reader.readAsDataURL(file);
   }
 
+  // ===== Historial de cambios (bitácora de solo lectura) =====
+  var AUDIT_FILTERS = [
+    { id:'all', label:'Todo' },
+    { id:'producto', label:'Productos' },
+    { id:'negocio', label:'Negocio y pagos' },
+    { id:'usuario', label:'Usuarios' },
+    { id:'descuento', label:'Descuentos' },
+    { id:'pedido', label:'Pedidos' },
+    { id:'pago', label:'Pagos' },
+    { id:'compra', label:'Compras' },
+    { id:'caja', label:'Caja y cierres' },
+    { id:'reporte', label:'Reportes' },
+    { id:'sistema', label:'Sistema' }
+  ];
+  var auditState = { filter:'all' };
+
+  function auditKindLabel(kind){
+    for(var i = 0; i < AUDIT_FILTERS.length; i++){ if(AUDIT_FILTERS[i].id === kind) return AUDIT_FILTERS[i].label; }
+    return kind || 'Sistema';
+  }
+  function auditFiltered(){
+    var all = S.listAudit ? S.listAudit() : [];
+    if(auditState.filter === 'all') return { all: all, list: all };
+    return { all: all, list: all.filter(function(a){ return a.kind === auditState.filter; }) };
+  }
+  function renderAuditModal(){
+    var box = $('#auditList');
+    if(!box) return;
+    var data = auditFiltered(), all = data.all, list = data.list;
+    var filtersEl = $('#auditFilters');
+    if(filtersEl){
+      filtersEl.innerHTML = AUDIT_FILTERS.map(function(f){
+        var count = f.id === 'all' ? all.length : all.filter(function(a){ return a.kind === f.id; }).length;
+        var on = auditState.filter === f.id;
+        return '<button type="button" class="chip audit-chip' + (on ? ' active' : '') + '" data-audit-filter="' + f.id + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' + esc(f.label) + ' <b>' + count + '</b></button>';
+      }).join('');
+    }
+    var sum = 'Bitácora: ' + all.length + ' registro' + (all.length === 1 ? '' : 's') + ' en total · mostrando ' + list.length + (auditState.filter === 'all' ? '' : ' en “' + auditKindLabel(auditState.filter) + '”') + '. Solo lectura: no se puede borrar desde la app.';
+    setText('auditSummary', sum);
+    if(!list.length){
+      box.innerHTML = '<div class="audit-empty">No hay registros en esta categoría. Las modificaciones, pedidos, pagos, compras y cierres se irán registrando aquí con fecha y hora.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(a){
+      var kind = AUTH_SAFE_KIND(a.kind);
+      return '<div class="audit-row">' +
+        '<div class="audit-row-head">' +
+          '<span class="audit-kind k-' + kind + '">' + esc(auditKindLabel(a.kind)) + '</span>' +
+          '<b class="audit-action">' + esc(a.action || 'Cambio') + '</b>' +
+          '<span class="audit-at">' + esc(S.fmtDateTime(a.at)) + '</span>' +
+        '</div>' +
+        '<div class="audit-detail">' + esc(a.detail || '') + '</div>' +
+        '<div class="audit-by">por <b>' + esc(a.by || 'Sistema') + '</b>' + (a.id ? ' · <span>' + esc(a.id) + '</span>' : '') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+  function AUTH_SAFE_KIND(kind){
+    var k = String(kind || 'sistema');
+    for(var i = 0; i < AUDIT_FILTERS.length; i++){ if(AUDIT_FILTERS[i].id === k) return k; }
+    return 'sistema';
+  }
+  function openAuditModal(){
+    if(!isAdmin()){ showAlert('🔒 Solo el administrador puede ver el historial de cambios.'); return; }
+    auditState.filter = 'all';
+    renderAuditModal();
+    openModalEl('#auditModal');
+  }
+  function closeAuditModal(){ closeModalEl('#auditModal'); }
+  function auditDocHtml(){
+    var data = auditFiltered(), all = data.all, list = data.list;
+    var rows = list.map(function(a){
+      return '<tr><td>' + esc(S.fmtDateTime(a.at)) + '</td><td>' + esc(auditKindLabel(a.kind)) + '</td><td>' + esc(a.action || '') + '</td><td>' + esc(a.detail || '') + '</td><td>' + esc(a.by || 'Sistema') + '</td></tr>';
+    }).join('');
+    if(!rows) rows = '<tr><td colspan="5">Sin registros en esta categoría.</td></tr>';
+    var meta = '<div class="doc-meta">' +
+      '<div><span>Filtro</span><b>' + esc(auditState.filter === 'all' ? 'Todo el historial' : auditKindLabel(auditState.filter)) + '</b></div>' +
+      '<div><span>Registros</span><b>' + list.length + ' de ' + all.length + '</b></div>' +
+      '<div><span>Emitido</span><b>' + esc(S.fmtDateTime(new Date().toISOString())) + '</b></div>' +
+      '<div><span>Atendió</span><b>' + esc(currentUser ? currentUser.name : '—') + '</b></div>' +
+    '</div>';
+    return docHeaderHtml('Historial de cambios', 'Bitácora') + meta +
+      '<div class="doc-section-title">Registro cronológico (más reciente primero)</div>' +
+      '<table class="doc-table"><thead><tr><th>Fecha y hora</th><th>Categoría</th><th>Acción</th><th>Detalle</th><th>Usuario</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="doc-foot">Bitácora de solo lectura de la demo. No se borra desde la aplicación; se conserva aunque se reinicie la demo.</p>';
+  }
+
   // ===== Usuarios y claves =====
   function fillMe(){
     if(!currentUser) return;
@@ -2901,7 +2995,7 @@
       }
       productResetArmed = false; clearTimeout(productResetTimer);
       productsResetAll.textContent = '↺ Restaurar carta original';
-      S.resetCatalog();
+      S.resetCatalog(currentUser ? currentUser.name : '');
       renderProductsList();
       showMsg('productsMsg', '✓ Carta restaurada a los productos originales (se quitaron los agregados y los cambios).', false);
       showAlert('↺ Carta restaurada a la versión original');
@@ -2981,7 +3075,7 @@
         pair: $('#pfPair') ? $('#pfPair').value : ''
       };
       var wasNew = !productForm.editingId;
-      var res = wasNew ? S.addProduct(payload) : S.updateProduct(productForm.editingId, payload);
+      var res = wasNew ? S.addProduct(payload, currentUser ? currentUser.name : '') : S.updateProduct(productForm.editingId, payload, currentUser ? currentUser.name : '');
       if(!res || !res.ok){ showMsg('productFormError', (res && res.error) || 'No se pudo guardar el producto.', true); return; }
       showProductsListView();
       if(res.changed === false) showMsg('productsMsg', 'No hubo cambios para guardar.', false);
@@ -3004,7 +3098,7 @@
       }
       productDeleteArmed = false; clearTimeout(productDeleteTimer);
       pfDelete.textContent = '🗑 Eliminar producto';
-      var res = S.removeProduct(productForm.editingId);
+      var res = S.removeProduct(productForm.editingId, currentUser ? currentUser.name : '');
       if(!res || !res.ok){ showMsg('productFormError', (res && res.error) || 'No se pudo eliminar el producto.', true); return; }
       showProductsListView();
       showMsg('productsMsg', '✓ Producto eliminado de la carta.', false);
@@ -3014,11 +3108,34 @@
     if(pfRestore) pfRestore.addEventListener('click', function(){
       if(!isAdmin()){ showMsg('productFormError', 'Solo el administrador puede restaurar productos.', true); return; }
       if(!productForm.editingId || productForm.isCustom) return;
-      var res = S.restoreProduct(productForm.editingId);
+      var res = S.restoreProduct(productForm.editingId, currentUser ? currentUser.name : '');
       if(!res || !res.ok){ showMsg('productFormError', (res && res.error) || 'No se pudo restaurar el producto.', true); return; }
       showProductsListView();
       showMsg('productsMsg', '✓ Producto restaurado a la carta original.', false);
       showAlert('↺ Producto restaurado');
+    });
+
+    // Historial de cambios (bitácora)
+    var auditBtn = $('#auditBtn');
+    if(auditBtn) auditBtn.addEventListener('click', function(){
+      if(!isAdmin()){ showAlert('🔒 Solo el administrador puede ver el historial de cambios.'); return; }
+      openAuditModal();
+    });
+    var auditModal = $('#auditModal');
+    if(auditModal) auditModal.addEventListener('click', function(e){
+      if(e.target === auditModal){ closeAuditModal(); return; }
+      var fbtn = e.target.closest('[data-audit-filter]');
+      if(fbtn){
+        auditState.filter = fbtn.dataset.auditFilter || 'all';
+        renderAuditModal();
+      }
+    });
+    var auditX = $('#auditCloseX'); if(auditX) auditX.addEventListener('click', closeAuditModal);
+    var auditClose = $('#auditCloseBtn'); if(auditClose) auditClose.addEventListener('click', closeAuditModal);
+    var auditPrint = $('#auditPrintBtn');
+    if(auditPrint) auditPrint.addEventListener('click', function(){
+      if(!isAdmin()) return;
+      openPrintDoc(auditDocHtml(), 'Historial de cambios · Bitácora', DOC_HINT + ' Bitácora de solo lectura con fecha y hora.');
     });
 
     // Configuración del negocio (marca, logo, pagos y cuentas)
@@ -3090,7 +3207,7 @@
       }
       settingsForm.resetArmed = false; clearTimeout(settingsForm.resetTimer);
       settingsResetBtn.textContent = '↺ Restaurar demo original';
-      S.resetSettings();
+      S.resetSettings(currentUser ? currentUser.name : '');
       closeSettingsModal();
       applyBusinessSettings();
       showAlert('↺ Configuración restaurada a la demo original.');
@@ -3112,7 +3229,7 @@
         payment: { cash: !!($('#setPayCash') && $('#setPayCash').checked), transfer: !!($('#setPayTransfer') && $('#setPayTransfer').checked) },
         accounts: collectSettingsAccountsFromDom()
       };
-      var res = S.saveSettings(payload);
+      var res = S.saveSettings(payload, currentUser ? currentUser.name : '');
       if(!res || !res.ok){ showMsg('settingsError', (res && res.error) || 'No se pudo guardar la configuración.', true); return; }
       closeSettingsModal();
       applyBusinessSettings();
@@ -3157,7 +3274,8 @@
       purchasesListEl.addEventListener('click', function(e){
         var btn = e.target.closest('button[data-purchase-remove]');
         if(!btn) return;
-        var res = S.removePurchase(btn.dataset.purchaseRemove);
+        if(!isAdmin()){ showMsg('purchaseMsg', 'Solo el administrador puede quitar o corregir compras.', true); return; }
+        var res = S.removePurchase(btn.dataset.purchaseRemove, currentUser ? currentUser.name : '');
         if(!res.ok){ showMsg('purchaseMsg', res.error || 'No se pudo quitar la compra.', true); return; }
         showMsg('purchaseMsg', 'Compra quitada.', false);
         renderPurchases();
@@ -3194,7 +3312,7 @@
           openPayModal(id);
         }
         else if(act === 'cancelar') S.update(id, { status:'cancelado', cancelledBy: currentUser ? currentUser.name : '' });
-        else if(act === 'reabrir') S.update(id, { status:'nuevo' });
+        else if(act === 'reabrir') S.update(id, { status:'nuevo', reopenedBy: currentUser ? currentUser.name : '' });
         else if(act === 'comanda') openComandaOrNotify(id);
         else if(act === 'cuenta') openBillPreview(id);
         else if(act === 'factura') openInvoicePreview(invoiceSnapshot(S.get(id)));
@@ -3313,7 +3431,7 @@
     var reportsExBtn = $('#reportsExampleBtn');
     if(reportsExBtn) reportsExBtn.addEventListener('click', function(){
       if(!isAdmin()){ showAlert('Solo el administrador puede cargar ejemplos.'); return; }
-      S.addExampleClosures();
+      S.addExampleClosures(currentUser ? currentUser.name : '');
       reportState.anchor = new Date();
       syncReportPickerToAnchor();
       renderReports();
@@ -3321,7 +3439,7 @@
     var reportsClrBtn = $('#reportsClearExampleBtn');
     if(reportsClrBtn) reportsClrBtn.addEventListener('click', function(){
       if(!isAdmin()){ showAlert('Solo el administrador puede quitar ejemplos.'); return; }
-      S.removeExampleClosures();
+      S.removeExampleClosures(currentUser ? currentUser.name : '');
       reportState.anchor = new Date();
       syncReportPickerToAnchor();
       renderReports();
@@ -3379,8 +3497,10 @@
         var cur = $('#myCurPass').value, n1 = $('#myNewPass').value, n2 = $('#myNewPass2').value;
         if(n1 !== n2){ showMsg('myPassMsg', 'La nueva clave y su repetición no coinciden.', true); return; }
         if(n1.length < 4){ showMsg('myPassMsg', 'La nueva clave debe tener al menos 4 caracteres.', true); return; }
+        var who = currentUser.name;
         var res = await S.changeOwnPassword(currentUser.id, cur, n1);
         if(!res.ok){ showMsg('myPassMsg', res.error || 'No se pudo cambiar la clave.', true); return; }
+        if(S.logAudit) S.logAudit('usuario', 'Cambio de clave propio', 'El usuario @' + currentUser.username + ' cambió su propia clave', who);
         myPassForm.reset();
         showMsg('myPassMsg', '✓ Tu clave se cambió. Úsala la próxima vez que inicies sesión.', false);
       });
@@ -3398,6 +3518,7 @@
           password: $('#newUserPass').value
         });
         if(!res.ok){ showMsg('addUserMsg', res.error || 'No se pudo agregar el usuario.', true); return; }
+        if(S.logAudit) S.logAudit('usuario', 'Usuario agregado', '@' + res.user.username + ' · ' + res.user.name + ' · Rol: ' + (S.ROLE_LABELS[res.user.role] || res.user.role), currentUser ? currentUser.name : 'Administrador');
         addUserForm.reset();
         renderUsersList();
         showMsg('addUserMsg', '✓ Usuario @' + res.user.username + ' agregado. Ya puede iniciar sesión con la clave que le diste.', false);
@@ -3425,6 +3546,7 @@
         if(btn.dataset.uact === 'toggle'){
           var res = S.setUserActive(uid, !user.active, currentUser.id);
           if(!res.ok){ showMsg('usersMsg', res.error || 'No se pudo cambiar el estado.', true); return; }
+          if(S.logAudit) S.logAudit('usuario', user.active ? 'Usuario desactivado' : 'Usuario reactivado', user.name + ' (@' + user.username + ')', currentUser ? currentUser.name : 'Administrador');
           renderUsersList();
           showMsg('usersMsg', '✓ ' + user.name + ' quedó ' + (user.active ? 'desactivado' : 'activado') + '.', false);
         }
@@ -3439,6 +3561,7 @@
         var res = await S.resetPassword(uid, pass);
         if(!res.ok){ showMsg('usersMsg', res.error || 'No se pudo cambiar la clave.', true); return; }
         var u = S.listUsers().filter(function(x){ return x.id === uid; })[0];
+        if(S.logAudit) S.logAudit('usuario', 'Clave restablecida', 'Se restableció la clave de ' + (u ? u.name + ' (@' + u.username + ')' : 'un usuario'), currentUser ? currentUser.name : 'Administrador');
         form.reset(); form.hidden = true;
         showMsg('usersMsg', '✓ Clave actualizada para ' + (u ? u.name : 'el usuario') + '.', false);
       });
@@ -3650,7 +3773,7 @@
       if(e.key !== 'Escape') return;
       var printEl = $('#printModal');
       if(printEl && printEl.classList.contains('show')){ closePrintModal(); return; }
-      ['#settingsModal','#productsModal','#emailsModal','#reportsModal','#invoicesModal','#payModal','#purchasesModal','#usersModal','#inventoryModal','#closeModal'].forEach(function(id){
+      ['#auditModal','#settingsModal','#productsModal','#emailsModal','#reportsModal','#invoicesModal','#payModal','#purchasesModal','#usersModal','#inventoryModal','#closeModal'].forEach(function(id){
         var el = $(id);
         if(el && el.classList.contains('show')) closeModalEl(el);
       });
@@ -3660,6 +3783,7 @@
     var resetBtn = $('#resetBtn');
     if(resetBtn){
       resetBtn.addEventListener('click', function(){
+        if(!isAdmin()){ showAlert('🔒 Solo el administrador puede reiniciar la demo.'); return; }
         if(!resetArmed){
           resetArmed = true;
           resetBtn.textContent = '¿Seguro? Toca otra vez para borrar todo';
@@ -3671,7 +3795,7 @@
         resetBtn.textContent = 'Reiniciar demo (borra pedidos, usuarios y cierres)';
         closeAllModalsExceptPrint(); closePrintModal();
         currentShift = null;
-        S.resetAll();
+        S.resetAll(currentUser ? currentUser.name : '');
         logout('Demo reiniciada. Entra otra vez con admin / RetroBull2026 o cajero1 / Caja2026.');
       });
     }
@@ -3721,6 +3845,7 @@
         else if($('#productsListView') && !$('#productsListView').hidden) renderProductsList();
       }
       if($('#settingsModal') && $('#settingsModal').classList.contains('show') && currentUser.role !== 'admin') closeSettingsModal();
+      if($('#auditModal') && $('#auditModal').classList.contains('show') && currentUser.role !== 'admin') closeAuditModal();
       renderAll(latestOrders);
     } else {
       if(openGate && !openGate.hidden){
